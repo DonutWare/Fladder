@@ -2208,5 +2208,37 @@
     "lowResourceModeDesc": "Använder mindre minne på enheter med lite RAM genom att minska cacheminnen och buffertar och stänga av krävande visuella effekter. Med inställningen Automatiskt aktiveras läget på enheter med högst 3 GB RAM.",
     "lowResourceModeAuto": "Automatiskt",
     "impellerRendererTitle": "Renderingsmotor: Impeller",
-    "impellerRendererDesc": "Använd Flutters renderingsmotor Impeller. Stäng av den för att använda Skia om toningar eller effekter visas fel på ditt grafikkort. Kräver omstart."
+    "impellerRendererDesc": "Använd Flutters renderingsmotor Impeller. Stäng av den för att använda Skia om toningar eller effekter visas fel på ditt grafikkort. Kräver omstart.",
+    "syncAllItemsDesc": "{itemCount} objekt synkroniseras från ”{itemName}” till din enhet.\nDet kan ta en stund om det är många objekt.",
+    "@syncAllItemsDesc": {
+        "description": "syncAllitemsFromDesc",
+        "placeholders": {
+            "itemName": {
+                "type": "String"
+            },
+            "itemCount": {
+                "type": "int"
+            }
+        }
+    },
+    "syncDeleteAllItemsDesc": "Alla synkroniserade objekt från ”{itemName}” tas bort från enheten.\nDet går inte att ångra. Antal filer som behöver synkroniseras på nytt: {itemCount}.",
+    "@syncDeleteAllItemsDesc": {
+        "description": "syncDeleteAllitemsFromDesc",
+        "placeholders": {
+            "itemName": {
+                "type": "String"
+            },
+            "itemCount": {
+                "type": "int"
+            }
+        }
+    },
+    "shortCutAlreadyAssigned": "Kortkommandot ”{hotKey}” används redan",
+    "@shortCutAlreadyAssigned": {
+        "placeholders": {
+            "hotKey": {
+                "type": "String"
+            }
+        }
+    }
 }
