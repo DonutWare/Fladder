@@ -860,10 +860,10 @@ packages:
     dependency: "direct main"
     description:
       name: flutter_typeahead
-      sha256: "7b3f84e0bff51c544f4d1382c00413c36c1714328a6a89600865e497437d29d2"
+      sha256: b01d9bf14039b20e1cf2a6100e71e444e43e7e7da6f003c22e49a2e3b11d3768
       url: "https://pub.dev"
     source: hosted
-    version: "6.0.0"
+    version: "6.1.0"
   flutter_web_plugins:
     dependency: transitive
     description: flutter
