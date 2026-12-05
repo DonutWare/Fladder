@@ -120,37 +120,47 @@ class LibraryViews extends ConsumerWidget {
           final width = MediaQuery.of(context).size.width;
           final cellWidth = (width / posterSize).floorToDouble();
           final crossAxisCount = ((width / cellWidth).floor()).clamp(2, 10);
-          return GridFocusTraveler(
-            itemCount: items.length,
-            crossAxisCount: crossAxisCount,
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          const spacing = 8.0;
+          const maxLines = 2;
+          // Most common primary image ratio, so the artwork fits instead of being cropped.
+          final imageRatio = items.getMostCommonAspectRatio();
+          return SliverLayoutBuilder(builder: (context, constraints) {
+            final tileWidth = (constraints.crossAxisExtent - spacing * (crossAxisCount - 1)) / crossAxisCount;
+            return GridFocusTraveler(
+              itemCount: items.length,
               crossAxisCount: crossAxisCount,
-              crossAxisSpacing: 8,
-              mainAxisSpacing: 8,
-              childAspectRatio: items.getMostCommonType.aspectRatio,
-            ),
-            itemBuilder: (other, selectedIndex, index) {
-              final item = items[index];
-              return PosterWidget(
-                key: Key(item.id),
-                poster: item,
-                maxLines: 2,
-                subTitle: item.subTitle(sortingOptions),
-                excludeActions: excludeActions,
-                otherActions: otherActions(item),
-                selected: selected.contains(item),
-                onUserDataChanged: (id, newData) => libraryProvider.updateUserData(id, newData),
-                onItemRemoved: (oldItem) => libraryProvider.removeFromPosters([oldItem.id]),
-                onItemUpdated: (newItem) => libraryProvider.updateItem(newItem),
-                onPressed: (action, item) async => onItemPressed(action, key, item, ref, context),
-                onFocusChanged: (focus) {
-                  if (focus) {
-                    other.ensureVisible();
-                  }
-                },
-              );
-            },
-          );
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: crossAxisCount,
+                crossAxisSpacing: spacing,
+                mainAxisSpacing: spacing,
+                childAspectRatio: items.getMostCommonType.aspectRatio,
+                // Takes precedence over childAspectRatio; null (no item has an image) keeps the old behaviour.
+                mainAxisExtent:
+                    imageRatio == null ? null : tileWidth / imageRatio + _posterTextHeight(context, maxLines),
+              ),
+              itemBuilder: (other, selectedIndex, index) {
+                final item = items[index];
+                return PosterWidget(
+                  key: Key(item.id),
+                  poster: item,
+                  maxLines: maxLines,
+                  subTitle: item.subTitle(sortingOptions),
+                  excludeActions: excludeActions,
+                  otherActions: otherActions(item),
+                  selected: selected.contains(item),
+                  onUserDataChanged: (id, newData) => libraryProvider.updateUserData(id, newData),
+                  onItemRemoved: (oldItem) => libraryProvider.removeFromPosters([oldItem.id]),
+                  onItemUpdated: (newItem) => libraryProvider.updateItem(newItem),
+                  onPressed: (action, item) async => onItemPressed(action, key, item, ref, context),
+                  onFocusChanged: (focus) {
+                    if (focus) {
+                      other.ensureVisible();
+                    }
+                  },
+                );
+              },
+            );
+          });
         }
 
         if (groupByType != GroupBy.none) {
@@ -393,4 +403,22 @@ Map<String, List<ItemBaseModel>> groupByList(BuildContext context, List<ItemBase
   }
 
   return groupedItems;
+}
+
+/// Height of the text under a [PosterWidget]: a titleMedium title, then titleSmall lines (both bold).
+double _posterTextHeight(BuildContext context, int maxLines) {
+  final textTheme = Theme.of(context).textTheme;
+  double lineHeight(TextStyle? style) {
+    final painter = TextPainter(
+      text: TextSpan(text: ' ', style: style?.copyWith(fontWeight: FontWeight.bold)),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final height = painter.height;
+    painter.dispose();
+    return height;
+  }
+
+  return lineHeight(textTheme.titleMedium) + (maxLines - 1) * lineHeight(textTheme.titleSmall);
 }
