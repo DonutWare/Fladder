@@ -6,19 +6,19 @@ import 'package:fladder/models/items/overview_model.dart';
 import 'package:fladder/util/item_base_model/item_base_model_extensions.dart';
 
 ItemBaseModel _item(double? primaryRatio) => ItemBaseModel(
-      name: 'item',
-      id: '$primaryRatio',
-      overview: const OverviewModel(),
-      parentId: null,
-      playlistId: null,
-      images: null,
-      childCount: null,
-      primaryRatio: primaryRatio,
-      userData: const UserData(),
-      canDownload: false,
-      canDelete: false,
-      jellyType: null,
-    );
+  name: 'item',
+  id: '$primaryRatio',
+  overview: const OverviewModel(),
+  parentId: null,
+  playlistId: null,
+  images: null,
+  childCount: null,
+  primaryRatio: primaryRatio,
+  userData: const UserData(),
+  canDownload: false,
+  canDelete: false,
+  jellyType: null,
+);
 
 void main() {
   group('getMostCommonAspectRatio', () {
