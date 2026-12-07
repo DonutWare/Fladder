@@ -886,10 +886,10 @@ class _DesktopControlsState extends ConsumerState<DesktopControls> {
   void resetTimer() => timer.reset();
 
   Future<void> closePlayer() async {
+    final navigator = Navigator.of(context);
     clearOverlaySettings();
     ref.read(videoPlayerProvider).stop();
-    await WidgetsBinding.instance.endOfFrame;
-    if (context.mounted) Navigator.of(context).pop();
+    navigator.pop();
   }
 
   Future<void> clearOverlaySettings() async {
