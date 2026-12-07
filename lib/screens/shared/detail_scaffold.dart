@@ -27,7 +27,6 @@ import 'package:fladder/widgets/shared/item_actions.dart';
 import 'package:fladder/widgets/shared/modal_bottom_sheet.dart';
 import 'package:fladder/widgets/shared/pull_to_refresh.dart';
 import 'package:fladder/widgets/shared/theme_overwrite.dart';
-import 'package:flutter/rendering.dart';
 
 Future<Color?> getDominantColor(ImageProvider imageProvider) async {
   final paletteGenerator = await PaletteGeneratorMaster.fromImageProvider(
@@ -212,13 +211,19 @@ class _DetailScaffoldState extends ConsumerState<DetailScaffold> {
                     SizedBox(
                       height: maxHeight,
                       width: size.width,
-                      child: FladderImage(image: backgroundImage, blurOnly: !widget.posterFillsContent),
+                      child: FladderImage(
+                        image: backgroundImage,
+                        blurOnly: !widget.posterFillsContent,
+                      ),
                     ),
                     if (backgroundImage != null && !widget.posterFillsContent)
                       Align(
                         alignment: Alignment.topCenter,
                         child: Padding(
-                          padding: EdgeInsetsDirectional.only(start: sideBarPadding / 1.5, top: topBarPadding / 1.5),
+                          padding: EdgeInsetsDirectional.only(
+                            start: sideBarPadding / 1.5,
+                            top: topBarPadding / 1.5,
+                          ),
                           child: RepaintBoundary(
                             child: ConstrainedBox(
                               constraints: BoxConstraints(
@@ -265,7 +270,11 @@ class _DetailScaffoldState extends ConsumerState<DetailScaffold> {
                         ),
                       ),
                     ),
-                    Container(height: size.height, width: size.width, color: widget.backgroundColor),
+                    Container(
+                      height: size.height,
+                      width: size.width,
+                      color: widget.backgroundColor,
+                    ),
                   ],
                 ),
               ),
@@ -294,12 +303,13 @@ class _DetailScaffoldState extends ConsumerState<DetailScaffold> {
                     child: Row(
                       children: [
                         IconButton.filledTonal(
-                          style: IconButton.styleFrom(backgroundColor: backGroundColor),
+                          style: IconButton.styleFrom(
+                            backgroundColor: backGroundColor,
+                          ),
                           onPressed: () => context.router.popBack(),
                           icon: Padding(
-                            padding: EdgeInsets.all(
-                              AdaptiveLayout.inputDeviceOf(context) == InputDevice.pointer ? 0 : 4,
-                            ),
+                            padding:
+                                EdgeInsets.all(AdaptiveLayout.inputDeviceOf(context) == InputDevice.pointer ? 0 : 4),
                             child: const BackButtonIcon(),
                           ),
                         ),
@@ -308,25 +318,25 @@ class _DetailScaffoldState extends ConsumerState<DetailScaffold> {
                           duration: const Duration(milliseconds: 250),
                           child: Container(
                             decoration: BoxDecoration(
-                              color: backGroundColor,
-                              borderRadius: FladderTheme.defaultShape.borderRadius,
-                            ),
+                                color: backGroundColor, borderRadius: FladderTheme.defaultShape.borderRadius),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 if (item != null) ...[
-                                  ref
-                                      .watch(syncedItemProvider(item))
-                                      .when(
+                                  ref.watch(syncedItemProvider(item)).when(
                                         error: (error, stackTrace) => const SizedBox.shrink(),
                                         data: (syncedItem) {
                                           if (syncedItem == null &&
-                                              ref.read(userProvider.select((value) => value?.canDownload ?? false)) &&
+                                              ref.read(userProvider.select(
+                                                (value) => value?.canDownload ?? false,
+                                              )) &&
                                               item?.syncAble == true) {
                                             return IconButton(
                                               onPressed: () =>
                                                   ref.read(syncProvider.notifier).addSyncItem(context, item!),
-                                              icon: const Icon(IconsaxPlusLinear.arrow_down_2),
+                                              icon: const Icon(
+                                                IconsaxPlusLinear.arrow_down_2,
+                                              ),
                                             );
                                           } else if (syncedItem != null) {
                                             return IconButton(
@@ -345,7 +355,10 @@ class _DetailScaffoldState extends ConsumerState<DetailScaffold> {
                                         return PopupMenuButton(
                                           tooltip: context.localized.moreOptions,
                                           enabled: newActions?.isNotEmpty == true,
-                                          icon: Icon(item!.type.icon, color: Theme.of(context).colorScheme.onSurface),
+                                          icon: Icon(
+                                            item!.type.icon,
+                                            color: Theme.of(context).colorScheme.onSurface,
+                                          ),
                                           itemBuilder: (context) => newActions?.popupMenuItems(useIcons: true) ?? [],
                                         );
                                       } else {
@@ -358,7 +371,9 @@ class _DetailScaffoldState extends ConsumerState<DetailScaffold> {
                                               children: newActions?.listTileItems(context, useIcons: true) ?? [],
                                             ),
                                           ),
-                                          icon: Icon(item!.type.icon),
+                                          icon: Icon(
+                                            item!.type.icon,
+                                          ),
                                         );
                                       }
                                     },
@@ -376,16 +391,19 @@ class _DetailScaffoldState extends ConsumerState<DetailScaffold> {
                                     AdaptiveLayout.viewSizeOf(context) == ViewSize.phone)
                                   Container(
                                     margin: const EdgeInsets.symmetric(horizontal: 6),
-                                    child: const SizedBox(height: 30, width: 30, child: SettingsUserIcon()),
+                                    child: const SizedBox(
+                                      height: 30,
+                                      width: 30,
+                                      child: SettingsUserIcon(),
+                                    ),
                                   ),
                                 if (AdaptiveLayout.layoutModeOf(context) == LayoutMode.single)
                                   Tooltip(
-                                    message: context.localized.home,
-                                    child: IconButton(
-                                      onPressed: () => context.navigateTo(const DashboardRoute()),
-                                      icon: const Icon(IconsaxPlusLinear.home),
-                                    ),
-                                  ),
+                                      message: context.localized.home,
+                                      child: IconButton(
+                                        onPressed: () => context.navigateTo(const DashboardRoute()),
+                                        icon: const Icon(IconsaxPlusLinear.home),
+                                      )),
                               ],
                             ),
                           ),
