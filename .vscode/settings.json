@@ -9,7 +9,7 @@
     "seerr",
     "Seerr"
   ],
-  "dart.flutterSdkPath": ".fvm/versions/3.50.2",
+  "dart.flutterSdkPath": ".fvm/versions/3.50.3",
   "search.exclude": {
     "**/.fvm": true
   },
