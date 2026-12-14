@@ -53,9 +53,7 @@ import 'package:fladder/wrappers/media_control_wrapper.dart';
 class Media {
   final String url;
 
-  const Media({
-    required this.url,
-  });
+  const Media({required this.url});
 }
 
 extension PlaybackModelExtension on PlaybackModel? {
@@ -74,12 +72,12 @@ extension PlaybackModelExtension on PlaybackModel? {
   }
 
   String? label(BuildContext context) => switch (this) {
-        DirectPlaybackModel _ => PlaybackType.directStream.name(context),
-        TranscodePlaybackModel _ => PlaybackType.transcode.name(context),
-        OfflinePlaybackModel _ => PlaybackType.offline.name(context),
-        TvPlaybackModel _ => PlaybackType.tv.name(context),
-        _ => context.localized.unknown,
-      };
+    DirectPlaybackModel _ => PlaybackType.directStream.name(context),
+    TranscodePlaybackModel _ => PlaybackType.transcode.name(context),
+    OfflinePlaybackModel _ => PlaybackType.offline.name(context),
+    TvPlaybackModel _ => PlaybackType.tv.name(context),
+    _ => context.localized.unknown,
+  };
 }
 
 class PlaybackModel {
@@ -157,7 +155,9 @@ class PlaybackModel {
 
   Future<void> _postMultipartUpdate(MultipartUserDataUpdate update, Ref ref) async {
     try {
-      await ref.read(jellyApiProvider).updateItemUserData(
+      await ref
+          .read(jellyApiProvider)
+          .updateItemUserData(
             itemId: update.itemId,
             playbackPositionTicks: update.playbackPositionTicks,
             played: update.played,
@@ -179,11 +179,7 @@ class PlaybackModel {
 
     for (final part in group.additionalParts) {
       try {
-        await ref.read(jellyApiProvider).updateItemUserData(
-              itemId: part.id,
-              playbackPositionTicks: 0,
-              played: true,
-            );
+        await ref.read(jellyApiProvider).updateItemUserData(itemId: part.id, playbackPositionTicks: 0, played: true);
       } catch (e, st) {
         log("Failed to mark part ${part.id} as played: $e\n$st");
       }
@@ -215,11 +211,7 @@ class PlaybackModel {
     this.mediaSegments,
     this.chapters,
     this.trickPlay,
-  }) : playbackQueue = playbackQueue ??
-            PlaybackQueueState.fromQueue(
-              queue,
-              initialItemId: item.id,
-            );
+  }) : playbackQueue = playbackQueue ?? PlaybackQueueState.fromQueue(queue, initialItemId: item.id);
 }
 
 final playbackModelHelper = Provider<PlaybackModelHelper>((ref) {
@@ -237,11 +229,8 @@ class PlaybackModelHelper {
     ref.read(videoPlayerProvider).pause();
     ref.read(mediaPlaybackProvider.notifier).update((state) => state.copyWith(buffering: true));
     final currentModel = ref.read(playBackModel);
-    final newModel = (await createPlaybackModel(
-          null,
-          newItem,
-          oldModel: currentModel,
-        )) ??
+    final newModel =
+        (await createPlaybackModel(null, newItem, oldModel: currentModel)) ??
         await _createOfflinePlaybackModel(
           newItem,
           null,
@@ -263,19 +252,19 @@ class PlaybackModelHelper {
 
     PlaybackModel? serverModel;
     try {
-      serverModel = await createPlaybackModel(
-        null,
-        channel,
-        forcedPlaybackType: PlaybackType.tv,
-        oldModel: currentModel,
-      ).timeout(const Duration(seconds: 8), onTimeout: () {
-        return null;
-      });
+      serverModel =
+          await createPlaybackModel(null, channel, forcedPlaybackType: PlaybackType.tv, oldModel: currentModel).timeout(
+            const Duration(seconds: 8),
+            onTimeout: () {
+              return null;
+            },
+          );
     } catch (e) {
       serverModel = null;
     }
 
-    final newModel = serverModel ??
+    final newModel =
+        serverModel ??
         await _createOfflinePlaybackModel(
           channel,
           null,
@@ -409,12 +398,7 @@ class PlaybackModelHelper {
       final items = response.body?.items ?? const [];
       if (items.isEmpty) return const [];
 
-      return VideoPartModel.fromDtos(
-        items,
-        ref,
-        parentItemId: itemId,
-        totalParts: items.length + 1,
-      );
+      return VideoPartModel.fromDtos(items, ref, parentItemId: itemId, totalParts: items.length + 1);
     } catch (e) {
       log("Failed to load additional parts for $itemId: $e");
       return const [];
@@ -477,7 +461,9 @@ class PlaybackModelHelper {
 
     for (final update in group.resetUpdates()) {
       try {
-        await ref.read(jellyApiProvider).updateItemUserData(
+        await ref
+            .read(jellyApiProvider)
+            .updateItemUserData(
               itemId: update.itemId,
               playbackPositionTicks: update.playbackPositionTicks,
               played: update.played,
@@ -607,11 +593,7 @@ class PlaybackModelHelper {
 
       final actualStartPosition = resolvedStartPosition ?? playableItem.userData.playBackPosition;
 
-      final options = {
-        PlaybackType.directStream,
-        PlaybackType.transcode,
-        if (firstItemIsSynced) PlaybackType.offline,
-      };
+      final options = {PlaybackType.directStream, PlaybackType.transcode, if (firstItemIsSynced) PlaybackType.offline};
 
       // Explicit stream selections made on the details screen belong to the
       // requested item. When resume selection redirects to a different part or
@@ -634,30 +616,27 @@ class PlaybackModelHelper {
       }
 
       Future<PlaybackModel?> getOfflineModel() => _createOfflinePlaybackModel(
-            playableItem,
-            selectedStreamModel,
-            syncedItem,
-            oldModel: oldModel,
-            queueSource: effectiveQueueSource,
-            libraryQueue: offlineQueue?.map((element) => element.itemModel).nonNulls.toList(),
-            syncedQueue: offlineQueue,
-          );
+        playableItem,
+        selectedStreamModel,
+        syncedItem,
+        oldModel: oldModel,
+        queueSource: effectiveQueueSource,
+        libraryQueue: offlineQueue?.map((element) => element.itemModel).nonNulls.toList(),
+        syncedQueue: offlineQueue,
+      );
 
       Future<PlaybackModel?> getServerModel(PlaybackType type) => _createServerPlaybackModel(
-            playableItem,
-            selectedStreamModel,
-            forcedPlaybackType ?? type,
-            oldModel: oldModel,
-            libraryQueue: queue,
-            queueSource: effectiveQueueSource,
-            startPosition: actualStartPosition,
-          );
+        playableItem,
+        selectedStreamModel,
+        forcedPlaybackType ?? type,
+        oldModel: oldModel,
+        libraryQueue: queue,
+        queueSource: effectiveQueueSource,
+        startPosition: actualStartPosition,
+      );
 
       if (((showPlaybackOptions || firstItemIsSynced) && !isOffline) && context != null) {
-        final playbackType = await showPlaybackTypeSelection(
-          context: context,
-          options: options,
-        );
+        final playbackType = await showPlaybackTypeSelection(context: context, options: options);
 
         if (!context.mounted) return null;
 
@@ -709,20 +688,23 @@ class PlaybackModelHelper {
       );
 
       final audioStreamIndex = selectAudioStream(
-          ref.read(userProvider.select((value) => value?.userConfiguration?.rememberAudioSelections ?? true)),
-          oldModel?.mediaStreams?.currentAudioStream,
-          newStreamModel?.audioStreams,
-          newStreamModel?.defaultAudioStreamIndex);
+        ref.read(userProvider.select((value) => value?.userConfiguration?.rememberAudioSelections ?? true)),
+        oldModel?.mediaStreams?.currentAudioStream,
+        newStreamModel?.audioStreams,
+        newStreamModel?.defaultAudioStreamIndex,
+      );
 
       final subStreamIndex = selectSubStream(
-          ref.read(userProvider.select((value) => value?.userConfiguration?.rememberSubtitleSelections ?? true)),
-          oldModel?.mediaStreams?.currentSubStream,
-          newStreamModel?.subStreams,
-          newStreamModel?.defaultSubStreamIndex);
+        ref.read(userProvider.select((value) => value?.userConfiguration?.rememberSubtitleSelections ?? true)),
+        oldModel?.mediaStreams?.currentSubStream,
+        newStreamModel?.subStreams,
+        newStreamModel?.defaultSubStreamIndex,
+      );
 
-//Native player does not allow for loading external subtitles with transcoding
-      final isNativePlayer =
-          ref.read(videoPlayerSettingsProvider.select((value) => value.wantedPlayer == PlayerOptions.nativePlayer));
+      //Native player does not allow for loading external subtitles with transcoding
+      final isNativePlayer = ref.read(
+        videoPlayerSettingsProvider.select((value) => value.wantedPlayer == PlayerOptions.nativePlayer),
+      );
       final isExternalSub = newStreamModel?.currentSubStream?.isExternal == true;
 
       final Response<PlaybackInfoResponse> response = await api.itemsItemIdPlaybackInfoPost(
@@ -755,10 +737,10 @@ class PlaybackModelHelper {
         return null;
       }
 
-      final mediaStreamsWithUrls = MediaStreamsModel.fromMediaStreamsList(playbackInfo.mediaSources, ref).copyWith(
-        defaultAudioStreamIndex: audioStreamIndex,
-        defaultSubStreamIndex: subStreamIndex,
-      );
+      final mediaStreamsWithUrls = MediaStreamsModel.fromMediaStreamsList(
+        playbackInfo.mediaSources,
+        ref,
+      ).copyWith(defaultAudioStreamIndex: audioStreamIndex, defaultSubStreamIndex: subStreamIndex);
 
       final mediaSegments = await api.mediaSegmentsGet(id: item.id);
 
@@ -886,15 +868,17 @@ class PlaybackModelHelper {
     final currentPosition = ref.read(mediaPlaybackProvider.select((value) => value.position));
 
     final audioIndex = selectAudioStream(
-        ref.read(userProvider.select((value) => value?.userConfiguration?.rememberAudioSelections ?? true)),
-        playbackModel.mediaStreams?.currentAudioStream,
-        playbackModel.audioStreams,
-        playbackModel.mediaStreams?.defaultAudioStreamIndex);
+      ref.read(userProvider.select((value) => value?.userConfiguration?.rememberAudioSelections ?? true)),
+      playbackModel.mediaStreams?.currentAudioStream,
+      playbackModel.audioStreams,
+      playbackModel.mediaStreams?.defaultAudioStreamIndex,
+    );
     final subIndex = selectSubStream(
-        ref.read(userProvider.select((value) => value?.userConfiguration?.rememberSubtitleSelections ?? true)),
-        playbackModel.mediaStreams?.currentSubStream,
-        playbackModel.subStreams,
-        playbackModel.mediaStreams?.defaultSubStreamIndex);
+      ref.read(userProvider.select((value) => value?.userConfiguration?.rememberSubtitleSelections ?? true)),
+      playbackModel.mediaStreams?.currentSubStream,
+      playbackModel.subStreams,
+      playbackModel.mediaStreams?.defaultSubStreamIndex,
+    );
 
     Response<PlaybackInfoResponse> response = await api.itemsItemIdPlaybackInfoPost(
       itemId: item.id,
@@ -917,10 +901,10 @@ class PlaybackModelHelper {
 
     final mediaSource = playbackInfo.mediaSources?.first;
 
-    final mediaStreamsWithUrls = MediaStreamsModel.fromMediaStreamsList(playbackInfo.mediaSources, ref).copyWith(
-      defaultAudioStreamIndex: audioIndex,
-      defaultSubStreamIndex: subIndex,
-    );
+    final mediaStreamsWithUrls = MediaStreamsModel.fromMediaStreamsList(
+      playbackInfo.mediaSources,
+      ref,
+    ).copyWith(defaultAudioStreamIndex: audioIndex, defaultSubStreamIndex: subIndex);
 
     if (mediaSource == null) return;
 

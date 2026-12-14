@@ -26,11 +26,7 @@ class MultipartResumeDecision {
   final Duration startPosition;
   final bool resetGroup;
 
-  const MultipartResumeDecision({
-    required this.item,
-    required this.startPosition,
-    this.resetGroup = false,
-  });
+  const MultipartResumeDecision({required this.item, required this.startPosition, this.resetGroup = false});
 }
 
 /// The ordered logical parts of a multi-part movie or episode.
@@ -41,10 +37,7 @@ class MultipartGroup {
   final ItemBaseModel main;
   final List<ItemBaseModel> parts;
 
-  const MultipartGroup({
-    required this.main,
-    required this.parts,
-  });
+  const MultipartGroup({required this.main, required this.parts});
 
   String get parentId => main.id;
 
@@ -103,11 +96,7 @@ class MultipartGroup {
   ///
   /// Returns null for Part 1 because the session progress call already keeps
   /// the parent's local Part 1 position.
-  MultipartUserDataUpdate? progressUpdate(
-    ItemBaseModel current,
-    Duration localPosition, {
-    DateTime? now,
-  }) {
+  MultipartUserDataUpdate? progressUpdate(ItemBaseModel current, Duration localPosition, {DateTime? now}) {
     if (isFirstPart(current)) return null;
 
     return MultipartUserDataUpdate(
@@ -119,20 +108,12 @@ class MultipartGroup {
   }
 
   /// Update to write after the current part stopped.
-  MultipartUserDataUpdate? stopUpdate(
-    ItemBaseModel current,
-    Duration stopPosition, {
-    DateTime? now,
-  }) {
+  MultipartUserDataUpdate? stopUpdate(ItemBaseModel current, Duration stopPosition, {DateTime? now}) {
     if (isFirstPart(current)) {
       // Jellyfin may have just marked the parent played when Part 1 ended.
       // Force it back to in-progress with Part 1's local position.
       final clamped = _clamp(stopPosition, _runtimeOf(main));
-      return MultipartUserDataUpdate(
-        itemId: main.id,
-        playbackPositionTicks: clamped.toRuntimeTicks,
-        played: false,
-      );
+      return MultipartUserDataUpdate(itemId: main.id, playbackPositionTicks: clamped.toRuntimeTicks, played: false);
     }
     return progressUpdate(current, stopPosition, now: now);
   }
@@ -142,18 +123,10 @@ class MultipartGroup {
   /// The parent is Part 1, so it is reset locally just like every additional
   /// part.
   List<MultipartUserDataUpdate> resetUpdates() => [
-        MultipartUserDataUpdate(
-          itemId: main.id,
-          playbackPositionTicks: 0,
-          played: false,
-        ),
-        for (final part in additionalParts)
-          MultipartUserDataUpdate(
-            itemId: part.id,
-            playbackPositionTicks: 0,
-            played: false,
-          ),
-      ];
+    MultipartUserDataUpdate(itemId: main.id, playbackPositionTicks: 0, played: false),
+    for (final part in additionalParts)
+      MultipartUserDataUpdate(itemId: part.id, playbackPositionTicks: 0, played: false),
+  ];
 
   /// Explicit start positions and direct part picks bypass aggregate resume.
   static bool bypassesAutoResume(ItemBaseModel requested, Duration? startPosition) =>
@@ -163,12 +136,7 @@ class MultipartGroup {
   ///
   /// Part 1 always keeps its local position and never marks the logical item
   /// played while additional parts remain.
-  static UserData? part1UserData(
-    UserData? current,
-    Duration position,
-    Duration partRuntime, {
-    DateTime? now,
-  }) {
+  static UserData? part1UserData(UserData? current, Duration position, Duration partRuntime, {DateTime? now}) {
     if (current == null) return null;
     final clamped = _clamp(position, partRuntime);
     final progress = partRuntime.inMilliseconds <= 0
@@ -253,68 +221,39 @@ class MultipartGroup {
 
     // 1. The logical item is finished: rewatch from Part 1 and reset everything.
     if (parentPlayed && allAdditionalPlayed) {
-      return MultipartResumeDecision(
-        item: main,
-        startPosition: Duration.zero,
-        resetGroup: true,
-      );
+      return MultipartResumeDecision(item: main, startPosition: Duration.zero, resetGroup: true);
     }
 
     // 2. Legacy data: Jellyfin marked the parent played after Part 1 only.
     if (parentPlayed) {
       final firstUnplayed = additional.firstWhereOrNull((part) => !part.userData.played);
       if (firstUnplayed != null) {
-        return MultipartResumeDecision(
-          item: firstUnplayed,
-          startPosition: firstUnplayed.userData.playBackPosition,
-        );
+        return MultipartResumeDecision(item: firstUnplayed, startPosition: firstUnplayed.userData.playBackPosition);
       }
-      return MultipartResumeDecision(
-        item: main,
-        startPosition: Duration.zero,
-        resetGroup: true,
-      );
+      return MultipartResumeDecision(item: main, startPosition: Duration.zero, resetGroup: true);
     }
 
     // 3. Part 1 is logically complete because a later part has started.
     if (laterPartStarted) {
-      final inProgress = additional.firstWhereOrNull(
-        (part) => part.userData.progress > 0 && !part.userData.played,
-      );
+      final inProgress = additional.firstWhereOrNull((part) => part.userData.progress > 0 && !part.userData.played);
       if (inProgress != null) {
-        return MultipartResumeDecision(
-          item: inProgress,
-          startPosition: inProgress.userData.playBackPosition,
-        );
+        return MultipartResumeDecision(item: inProgress, startPosition: inProgress.userData.playBackPosition);
       }
 
       final firstUnplayed = additional.firstWhereOrNull((part) => !part.userData.played);
       if (firstUnplayed != null) {
-        return MultipartResumeDecision(
-          item: firstUnplayed,
-          startPosition: firstUnplayed.userData.playBackPosition,
-        );
+        return MultipartResumeDecision(item: firstUnplayed, startPosition: firstUnplayed.userData.playBackPosition);
       }
 
-      return MultipartResumeDecision(
-        item: main,
-        startPosition: Duration.zero,
-        resetGroup: true,
-      );
+      return MultipartResumeDecision(item: main, startPosition: Duration.zero, resetGroup: true);
     }
 
     // 4. No additional part has started: the parent holds Part 1's local
     // position.
-    return MultipartResumeDecision(
-      item: main,
-      startPosition: _clamp(main.userData.playBackPosition, _runtimeOf(main)),
-    );
+    return MultipartResumeDecision(item: main, startPosition: _clamp(main.userData.playBackPosition, _runtimeOf(main)));
   }
 
-  static MultipartGroup? fromMain(
-    ItemBaseModel main,
-    List<VideoPartModel> additionalParts,
-  ) {
+  static MultipartGroup? fromMain(ItemBaseModel main, List<VideoPartModel> additionalParts) {
     final sorted = [...additionalParts]..sort((a, b) => a.partNumber.compareTo(b.partNumber));
     if (sorted.isEmpty) return null;
 
@@ -336,8 +275,10 @@ class MultipartGroup {
     }
     if (main == null) return null;
 
-    final additionalParts =
-        queue.whereType<VideoPartModel>().where((part) => part.parentItemId == main!.id).toList(growable: false);
+    final additionalParts = queue
+        .whereType<VideoPartModel>()
+        .where((part) => part.parentItemId == main!.id)
+        .toList(growable: false);
 
     final group = fromMain(main, additionalParts);
     if (group == null) return null;

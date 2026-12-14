@@ -82,11 +82,7 @@ class OfflinePlaybackModel extends PlaybackModel {
     final group = multipartGroup;
 
     if (group == null) {
-      await _persistUserData(
-        syncedItem,
-        _userDataAfterPlayback(syncedItem, effectivePosition, effectiveDuration),
-        ref,
-      );
+      await _persistUserData(syncedItem, _userDataAfterPlayback(syncedItem, effectivePosition, effectiveDuration), ref);
       return null;
     }
 
@@ -102,11 +98,7 @@ class OfflinePlaybackModel extends PlaybackModel {
     }
 
     final currentPart = _syncedItemFor(item.id) ?? syncedItem;
-    await _persistUserData(
-      currentPart,
-      _userDataAfterPlayback(currentPart, effectivePosition, effectiveDuration),
-      ref,
-    );
+    await _persistUserData(currentPart, _userDataAfterPlayback(currentPart, effectivePosition, effectiveDuration), ref);
 
     final parentUpdate = group.stopUpdate(item, effectivePosition);
     final parent = _syncedItemFor(group.main.id);
@@ -146,20 +138,12 @@ class OfflinePlaybackModel extends PlaybackModel {
     final duration = item.overview.runTime ?? Duration.zero;
 
     if (group.isFirstPart(item)) {
-      await _persistUserData(
-        syncedItem,
-        MultipartGroup.part1UserData(syncedItem.userData, position, duration),
-        ref,
-      );
+      await _persistUserData(syncedItem, MultipartGroup.part1UserData(syncedItem.userData, position, duration), ref);
       return null;
     }
 
     final currentPart = _syncedItemFor(item.id) ?? syncedItem;
-    await _persistUserData(
-      currentPart,
-      _userDataAfterPlayback(currentPart, position, duration),
-      ref,
-    );
+    await _persistUserData(currentPart, _userDataAfterPlayback(currentPart, position, duration), ref);
 
     final parentUpdate = group.progressUpdate(item, position);
     final parent = _syncedItemFor(group.main.id);
@@ -196,10 +180,9 @@ class OfflinePlaybackModel extends PlaybackModel {
 
   Future<void> _persistUserData(SyncedItem target, UserData? userData, Ref ref) async {
     if (userData == null) return;
-    await ref.read(syncProvider.notifier).updateItem(
-          target.copyWith(userData: userData),
-          upload: !ref.read(offlineStateProvider),
-        );
+    await ref
+        .read(syncProvider.notifier)
+        .updateItem(target.copyWith(userData: userData), upload: !ref.read(offlineStateProvider));
   }
 
   Future<void> _completeGroup(MultipartGroup group, Ref ref) async {
@@ -208,27 +191,25 @@ class OfflinePlaybackModel extends PlaybackModel {
 
     final parent = _syncedItemFor(group.main.id);
     if (parent != null) {
-      updates.add(parent.copyWith(
-        userData: MultipartGroup.completedParentUserData(parent.userData, now: now),
-        unSyncedData: true,
-      ));
+      updates.add(
+        parent.copyWith(
+          userData: MultipartGroup.completedParentUserData(parent.userData, now: now),
+          unSyncedData: true,
+        ),
+      );
     }
 
     for (final part in group.additionalParts) {
       final synced = _syncedItemFor(part.id);
       if (synced == null) continue;
       final partData = synced.userData ?? const UserData();
-      updates.add(synced.copyWith(
-        userData: partData.copyWith(played: true, playbackPositionTicks: 0),
-        unSyncedData: true,
-      ));
+      updates.add(
+        synced.copyWith(userData: partData.copyWith(played: true, playbackPositionTicks: 0), unSyncedData: true),
+      );
     }
 
     if (updates.isEmpty) return;
-    await ref.read(syncProvider.notifier).updateLocalItems(
-          updates,
-          upload: !ref.read(offlineStateProvider),
-        );
+    await ref.read(syncProvider.notifier).updateLocalItems(updates, upload: !ref.read(offlineStateProvider));
   }
 
   double _progressFor(Duration position, Duration totalDuration) {
@@ -239,11 +220,7 @@ class OfflinePlaybackModel extends PlaybackModel {
 
   @override
   OfflinePlaybackModel? updateUserData(UserData userData) {
-    return copyWith(
-      item: item.copyWith(
-        userData: userData,
-      ),
-    );
+    return copyWith(item: item.copyWith(userData: userData));
   }
 
   @override

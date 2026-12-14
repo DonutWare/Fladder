@@ -18,11 +18,7 @@ import 'package:fladder/util/localization_helper.dart';
 import 'package:fladder/util/size_formatting.dart';
 
 class SyncedSeasonPoster extends ConsumerStatefulWidget {
-  const SyncedSeasonPoster({
-    super.key,
-    required this.syncedItem,
-    required this.season,
-  });
+  const SyncedSeasonPoster({super.key, required this.syncedItem, required this.season});
 
   final SyncedItem syncedItem;
   final SeasonModel season;
@@ -58,7 +54,8 @@ class _SyncedSeasonPosterState extends ConsumerState<SyncedSeasonPoster> {
                       },
                       child: Card(
                         child: FladderImage(
-                          image: season.getPosters?.primary ??
+                          image:
+                              season.getPosters?.primary ??
                               season.parentImages?.backDrop?.firstOrNull ??
                               season.parentImages?.primary,
                         ),
@@ -85,22 +82,20 @@ class _SyncedSeasonPosterState extends ConsumerState<SyncedSeasonPoster> {
                             ),
                           ),
                           Flexible(
-                            child: SyncSubtitle(
-                              syncItem: syncedItem,
-                              children: children,
-                            ),
+                            child: SyncSubtitle(syncItem: syncedItem, children: children),
                           ),
                           Flexible(
                             child: Consumer(
                               builder: (context, ref, child) => SyncLabel(
-                                label: context.localized
-                                    .totalSize(ref.watch(syncSizeProvider(syncedItem, children))?.byteFormat ?? '--'),
+                                label: context.localized.totalSize(
+                                  ref.watch(syncSizeProvider(syncedItem, children))?.byteFormat ?? '--',
+                                ),
                                 status: combinedStream?.status ?? TaskStatus.notFound,
                               ),
                             ),
                           ),
                           if (combinedStream != null && combinedStream.hasDownload == true)
-                            SyncProgressBar(item: syncedItem, task: combinedStream)
+                            SyncProgressBar(item: syncedItem, task: combinedStream),
                         ],
                       );
                     },
@@ -112,18 +107,13 @@ class _SyncedSeasonPosterState extends ConsumerState<SyncedSeasonPoster> {
               syncedItem: syncedItem,
               children: children.where((item) => item.partOfId == null).toList(),
             ),
-            children: children.where((item) => item.itemModel is EpisodeModel).map(
-              (item) {
-                final baseItem = item.itemModel;
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: SyncedEpisodeItem(
-                    episode: baseItem as EpisodeModel,
-                    syncedItem: item,
-                  ),
-                );
-              },
-            ).toList(),
+            children: children.where((item) => item.itemModel is EpisodeModel).map((item) {
+              final baseItem = item.itemModel;
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: SyncedEpisodeItem(episode: baseItem as EpisodeModel, syncedItem: item),
+              );
+            }).toList(),
           );
         },
       ),

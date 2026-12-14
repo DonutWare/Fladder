@@ -28,12 +28,7 @@ final videoPartsProvider = StreamProvider.autoDispose.family<List<VideoPartModel
       final items = response.body?.items ?? const [];
       if (items.isEmpty) return const <VideoPartModel>[];
 
-      return VideoPartModel.fromDtos(
-        items,
-        ref,
-        parentItemId: itemId,
-        totalParts: items.length + 1,
-      );
+      return VideoPartModel.fromDtos(items, ref, parentItemId: itemId, totalParts: items.length + 1);
     } catch (e) {
       return const <VideoPartModel>[];
     }

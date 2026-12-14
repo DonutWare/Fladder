@@ -42,7 +42,7 @@ class ItemStreamModel extends ItemBaseModel with ItemStreamModelMappable {
     return switch (item.type) {
       BaseItemKind.episode => EpisodeModel.fromBaseDto(item, ref),
       BaseItemKind.movie => MovieModel.fromBaseDto(item, ref),
-      _ => ItemStreamModel._fromBaseDto(item, ref)
+      _ => ItemStreamModel._fromBaseDto(item, ref),
     };
   }
 

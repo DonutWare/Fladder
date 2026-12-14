@@ -13,11 +13,7 @@ import 'package:fladder/providers/sync_provider.dart';
 import 'package:fladder/util/duration_extensions.dart';
 
 void main() {
-  dto.UserItemDataDto userData({
-    bool played = false,
-    double progress = 0,
-    Duration position = Duration.zero,
-  }) {
+  dto.UserItemDataDto userData({bool played = false, double progress = 0, Duration position = Duration.zero}) {
     return dto.UserItemDataDto(
       played: played,
       playedPercentage: progress,
@@ -25,11 +21,7 @@ void main() {
     );
   }
 
-  MovieModel movie({
-    String id = 'movie1',
-    Duration runtime = const Duration(minutes: 30),
-    dto.UserItemDataDto? data,
-  }) {
+  MovieModel movie({String id = 'movie1', Duration runtime = const Duration(minutes: 30), dto.UserItemDataDto? data}) {
     final dtoItem = dto.BaseItemDto(
       id: id,
       name: 'Movie',
@@ -40,9 +32,7 @@ void main() {
 
     // The `ref == null` branch of MovieModel.fromBaseDto does not populate the
     // runtime, so rebuild the overview from the same DTO.
-    return MovieModel.fromBaseDto(dtoItem, null).copyWith(
-      overview: OverviewModel.fromBaseItemDto(dtoItem, null),
-    );
+    return MovieModel.fromBaseDto(dtoItem, null).copyWith(overview: OverviewModel.fromBaseItemDto(dtoItem, null));
   }
 
   VideoPartModel part({
@@ -71,21 +61,11 @@ void main() {
   MultipartGroup defaultGroup({MovieModel? main, List<VideoPartModel>? parts}) {
     return MultipartGroup.fromMain(
       main ?? movie(),
-      parts ??
-          [
-            part(id: 'p2', partNumber: 2),
-            part(id: 'p3', partNumber: 3),
-          ],
+      parts ?? [part(id: 'p2', partNumber: 2), part(id: 'p3', partNumber: 3)],
     )!;
   }
 
-  SyncedItem syncedItem({
-    required String id,
-    String? parentId,
-    String? partOfId,
-    int? partNumber,
-    int? totalParts,
-  }) {
+  SyncedItem syncedItem({required String id, String? parentId, String? partOfId, int? partNumber, int? totalParts}) {
     return SyncedItem(
       id: id,
       userId: 'user',
@@ -107,10 +87,7 @@ void main() {
     });
 
     test('orders parts by part number', () {
-      final group = MultipartGroup.fromMain(movie(), [
-        part(id: 'p3', partNumber: 3),
-        part(id: 'p2', partNumber: 2),
-      ])!;
+      final group = MultipartGroup.fromMain(movie(), [part(id: 'p3', partNumber: 3), part(id: 'p2', partNumber: 2)])!;
 
       expect(group.parts.map((item) => item.id), ['movie1', 'p2', 'p3']);
     });
@@ -236,13 +213,10 @@ void main() {
     });
 
     test('finished logical item restarts Part 1 and resets the group', () {
-      final group = MultipartGroup.fromMain(
-        movie(data: userData(played: true, progress: 100)),
-        [
-          part(id: 'p2', partNumber: 2, data: userData(played: true, progress: 100)),
-          part(id: 'p3', partNumber: 3, data: userData(played: true, progress: 100)),
-        ],
-      )!;
+      final group = MultipartGroup.fromMain(movie(data: userData(played: true, progress: 100)), [
+        part(id: 'p2', partNumber: 2, data: userData(played: true, progress: 100)),
+        part(id: 'p3', partNumber: 3, data: userData(played: true, progress: 100)),
+      ])!;
 
       final decision = group.resumeDecision();
       expect(decision.item.id, 'movie1');
@@ -251,13 +225,10 @@ void main() {
     });
 
     test('legacy Part 1-only completion resumes the first unplayed part', () {
-      final group = MultipartGroup.fromMain(
-        movie(data: userData(played: true, progress: 100)),
-        [
-          part(id: 'p2', partNumber: 2),
-          part(id: 'p3', partNumber: 3),
-        ],
-      )!;
+      final group = MultipartGroup.fromMain(movie(data: userData(played: true, progress: 100)), [
+        part(id: 'p2', partNumber: 2),
+        part(id: 'p3', partNumber: 3),
+      ])!;
 
       final decision = group.resumeDecision();
       expect(decision.item.id, 'p2');
@@ -266,17 +237,14 @@ void main() {
     });
 
     test('resumes the in-progress later part', () {
-      final group = MultipartGroup.fromMain(
-        movie(),
-        [
-          part(
-            id: 'p2',
-            partNumber: 2,
-            data: userData(progress: 30, position: const Duration(minutes: 9)),
-          ),
-          part(id: 'p3', partNumber: 3),
-        ],
-      )!;
+      final group = MultipartGroup.fromMain(movie(), [
+        part(
+          id: 'p2',
+          partNumber: 2,
+          data: userData(progress: 30, position: const Duration(minutes: 9)),
+        ),
+        part(id: 'p3', partNumber: 3),
+      ])!;
 
       final decision = group.resumeDecision();
       expect(decision.item.id, 'p2');
@@ -284,13 +252,10 @@ void main() {
     });
 
     test('resumes the first unplayed part when an earlier part was played', () {
-      final group = MultipartGroup.fromMain(
-        movie(),
-        [
-          part(id: 'p2', partNumber: 2, data: userData(played: true, progress: 100)),
-          part(id: 'p3', partNumber: 3),
-        ],
-      )!;
+      final group = MultipartGroup.fromMain(movie(), [
+        part(id: 'p2', partNumber: 2, data: userData(played: true, progress: 100)),
+        part(id: 'p3', partNumber: 3),
+      ])!;
 
       final decision = group.resumeDecision();
       expect(decision.item.id, 'p3');
@@ -299,10 +264,7 @@ void main() {
     test('resumes Part 1 locally when no later part has started', () {
       final group = MultipartGroup.fromMain(
         movie(data: userData(progress: 50, position: const Duration(minutes: 15))),
-        [
-          part(id: 'p2', partNumber: 2),
-          part(id: 'p3', partNumber: 3),
-        ],
+        [part(id: 'p2', partNumber: 2), part(id: 'p3', partNumber: 3)],
       )!;
 
       final decision = group.resumeDecision();
@@ -314,10 +276,7 @@ void main() {
     test('clamps a stale Part 1 position to its runtime', () {
       final group = MultipartGroup.fromMain(
         movie(data: userData(progress: 50, position: const Duration(minutes: 90))),
-        [
-          part(id: 'p2', partNumber: 2),
-          part(id: 'p3', partNumber: 3),
-        ],
+        [part(id: 'p2', partNumber: 2), part(id: 'p3', partNumber: 3)],
       )!;
 
       final decision = group.resumeDecision();
@@ -330,10 +289,7 @@ void main() {
     test('computes watched time from per-part user data', () {
       final group = MultipartGroup.fromMain(
         movie(data: userData(progress: 50, position: const Duration(minutes: 15))),
-        [
-          part(id: 'p2', partNumber: 2),
-          part(id: 'p3', partNumber: 3),
-        ],
+        [part(id: 'p2', partNumber: 2), part(id: 'p3', partNumber: 3)],
       )!;
 
       expect(group.part1Played, isFalse);
@@ -341,26 +297,20 @@ void main() {
     });
 
     test('counts Part 1 as fully watched once a later part started', () {
-      final group = MultipartGroup.fromMain(
-        movie(data: userData(progress: 10)),
-        [
-          part(id: 'p2', partNumber: 2, data: userData(progress: 50)),
-          part(id: 'p3', partNumber: 3),
-        ],
-      )!;
+      final group = MultipartGroup.fromMain(movie(data: userData(progress: 10)), [
+        part(id: 'p2', partNumber: 2, data: userData(progress: 50)),
+        part(id: 'p3', partNumber: 3),
+      ])!;
 
       expect(group.part1Played, isTrue);
       expect(group.aggregateProgressForDisplay, closeTo(50.0, 0.001));
     });
 
     test('reports the logical item as watched when everything is played', () {
-      final group = MultipartGroup.fromMain(
-        movie(data: userData(played: true, progress: 100)),
-        [
-          part(id: 'p2', partNumber: 2, data: userData(played: true, progress: 100)),
-          part(id: 'p3', partNumber: 3, data: userData(played: true, progress: 100)),
-        ],
-      )!;
+      final group = MultipartGroup.fromMain(movie(data: userData(played: true, progress: 100)), [
+        part(id: 'p2', partNumber: 2, data: userData(played: true, progress: 100)),
+        part(id: 'p3', partNumber: 3, data: userData(played: true, progress: 100)),
+      ])!;
 
       expect(group.allPartsPlayed, isTrue);
       expect(group.aggregateProgressForDisplay, 100.0);
@@ -376,7 +326,7 @@ void main() {
       final queue = SyncNotifier.interleaveSyncedVideoQueue(
         [movie],
         {
-          'movie1': [p2, p3]
+          'movie1': [p2, p3],
         },
         current: p2,
       );
@@ -392,7 +342,7 @@ void main() {
       final queue = SyncNotifier.interleaveSyncedVideoQueue(
         [e1, e2],
         {
-          'e1': [p2]
+          'e1': [p2],
         },
         current: p2,
       );
@@ -428,12 +378,7 @@ void main() {
     });
 
     test('later parts store scaled parent ticks and aggregate progress', () {
-      final updated = MultipartGroup.parentProgressUserData(
-        const UserData(played: true),
-        123456,
-        42.5,
-        now: now,
-      )!;
+      final updated = MultipartGroup.parentProgressUserData(const UserData(played: true), 123456, 42.5, now: now)!;
 
       expect(updated.playbackPositionTicks, 123456);
       expect(updated.progress, 42.5);
@@ -442,10 +387,7 @@ void main() {
     });
 
     test('completion marks the parent played and increments play count', () {
-      final updated = MultipartGroup.completedParentUserData(
-        const UserData(playCount: 2),
-        now: now,
-      )!;
+      final updated = MultipartGroup.completedParentUserData(const UserData(playCount: 2), now: now)!;
 
       expect(updated.played, isTrue);
       expect(updated.playbackPositionTicks, 0);

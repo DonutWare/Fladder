@@ -21,9 +21,7 @@ void main() {
   final refProvider = Provider<Ref>((ref) => ref);
 
   ProviderContainer createContainer() {
-    final container = ProviderContainer(overrides: [
-      serverUrlProvider.overrideWith((ref) => 'https://example.com'),
-    ]);
+    final container = ProviderContainer(overrides: [serverUrlProvider.overrideWith((ref) => 'https://example.com')]);
     addTearDown(container.dispose);
     return container;
   }
@@ -95,10 +93,7 @@ void main() {
     });
 
     test('single-part movies stay unchanged', () {
-      final model = MovieModel.fromBaseDto(
-        baseDto(id: 'movie1', name: 'Movie', type: enums.BaseItemKind.movie),
-        null,
-      );
+      final model = MovieModel.fromBaseDto(baseDto(id: 'movie1', name: 'Movie', type: enums.BaseItemKind.movie), null);
 
       expect(model.partCount, 1);
       expect(model.hasMultipleParts, isFalse);
@@ -147,10 +142,7 @@ void main() {
           type: enums.BaseItemKind.video,
           parentId: 'folder1',
           runTimeTicks: const Duration(minutes: 45).inMilliseconds * 10000,
-          userData: const dto.UserItemDataDto(
-            playbackPositionTicks: 123,
-            playedPercentage: 12.5,
-          ),
+          userData: const dto.UserItemDataDto(playbackPositionTicks: 123, playedPercentage: 12.5),
         ),
         null,
         parentItemId: 'movie1',
@@ -220,13 +212,7 @@ void main() {
           mediaSources: [
             const dto.MediaSourceInfo(
               id: 'source1',
-              mediaStreams: [
-                dto.MediaStream(
-                  type: enums.MediaStreamType.video,
-                  index: 0,
-                  codec: 'h264',
-                ),
-              ],
+              mediaStreams: [dto.MediaStream(type: enums.MediaStreamType.video, index: 0, codec: 'h264')],
             ),
           ],
         ),
@@ -263,51 +249,41 @@ void main() {
     test('fromDtos returns an empty list for a missing response', () {
       final ref = createContainer().read(refProvider);
 
-      final parts = VideoPartModel.fromDtos(
-        null,
-        ref,
-        parentItemId: 'movie1',
-        totalParts: 1,
-      );
+      final parts = VideoPartModel.fromDtos(null, ref, parentItemId: 'movie1', totalParts: 1);
 
       expect(parts, isEmpty);
     });
   });
 
   group('Playback queue expansion', () {
-    MovieModel movie(String id) => MovieModel.fromBaseDto(
-          baseDto(id: id, name: 'Movie $id', type: enums.BaseItemKind.movie),
-          null,
-        );
+    MovieModel movie(String id) =>
+        MovieModel.fromBaseDto(baseDto(id: id, name: 'Movie $id', type: enums.BaseItemKind.movie), null);
 
     EpisodeModel episode(String id, int index) => EpisodeModel.fromBaseDto(
-          baseDto(
-            id: id,
-            name: 'Episode $index',
-            type: enums.BaseItemKind.episode,
-            seriesId: 'series1',
-            parentIndexNumber: 1,
-            indexNumber: index,
-          ),
-          null,
-        );
+      baseDto(
+        id: id,
+        name: 'Episode $index',
+        type: enums.BaseItemKind.episode,
+        seriesId: 'series1',
+        parentIndexNumber: 1,
+        indexNumber: index,
+      ),
+      null,
+    );
 
     VideoPartModel part(String id, String parentId, int number, int total) => VideoPartModel.fromBaseDto(
-          baseDto(id: id, name: 'Part $number', type: enums.BaseItemKind.video),
-          null,
-          parentItemId: parentId,
-          partNumber: number,
-          totalParts: total,
-        );
+      baseDto(id: id, name: 'Part $number', type: enums.BaseItemKind.video),
+      null,
+      parentItemId: parentId,
+      partNumber: number,
+      totalParts: total,
+    );
 
     test('inserts parts directly after a movie', () {
       final result = PlaybackModelHelper.interleaveParts(
         [movie('movie1')],
         {
-          'movie1': [
-            part('p2', 'movie1', 2, 3),
-            part('p3', 'movie1', 3, 3),
-          ],
+          'movie1': [part('p2', 'movie1', 2, 3), part('p3', 'movie1', 3, 3)],
         },
       );
 
@@ -319,10 +295,7 @@ void main() {
         [episode('ep1', 1), episode('ep2', 2)],
         {
           'ep1': [part('ep1p2', 'ep1', 2, 2)],
-          'ep2': [
-            part('ep2p2', 'ep2', 2, 3),
-            part('ep2p3', 'ep2', 3, 3),
-          ],
+          'ep2': [part('ep2p2', 'ep2', 2, 3), part('ep2p3', 'ep2', 3, 3)],
         },
       );
 
@@ -330,20 +303,12 @@ void main() {
     });
 
     test('is idempotent for an already expanded queue', () {
-      final expanded = [
-        episode('ep1', 1),
-        part('ep1p2', 'ep1', 2, 2),
-        episode('ep2', 2),
-        part('ep2p2', 'ep2', 2, 2),
-      ];
+      final expanded = [episode('ep1', 1), part('ep1p2', 'ep1', 2, 2), episode('ep2', 2), part('ep2p2', 'ep2', 2, 2)];
 
-      final result = PlaybackModelHelper.interleaveParts(
-        expanded,
-        {
-          'ep1': [part('ep1p2', 'ep1', 2, 2)],
-          'ep2': [part('ep2p2', 'ep2', 2, 2)],
-        },
-      );
+      final result = PlaybackModelHelper.interleaveParts(expanded, {
+        'ep1': [part('ep1p2', 'ep1', 2, 2)],
+        'ep2': [part('ep2p2', 'ep2', 2, 2)],
+      });
 
       expect(result.map((item) => item.id), ['ep1', 'ep1p2', 'ep2', 'ep2p2']);
     });
