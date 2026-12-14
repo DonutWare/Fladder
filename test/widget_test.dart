@@ -1,29 +1,41 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:fladder/main.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:fladder/widgets/media_query_scaler.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const Main());
+  testWidgets('MediaQueryScaler leaves the child unscaled when disabled', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MediaQuery(
+        data: MediaQueryData(size: Size(400, 300)),
+        child: MediaQueryScaler(enable: false, child: SizedBox(key: ValueKey('child'))),
+      ),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.byKey(const ValueKey('child')), findsOneWidget);
+    expect(find.byType(FittedBox), findsNothing);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('MediaQueryScaler scales the media query when enabled', (WidgetTester tester) async {
+    Size? scaledSize;
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(size: Size(400, 300)),
+        child: MediaQueryScaler(
+          enable: true,
+          scale: 1.5,
+          child: Builder(
+            builder: (context) {
+              scaledSize = MediaQuery.sizeOf(context);
+              return const SizedBox();
+            },
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(FittedBox), findsOneWidget);
+    expect(scaledSize, const Size(600, 450));
   });
 }
