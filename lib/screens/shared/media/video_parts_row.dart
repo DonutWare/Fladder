@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
@@ -29,12 +29,7 @@ class VideoPartsRow extends ConsumerWidget {
   final List<VideoPartModel> parts;
   final EdgeInsets contentPadding;
 
-  const VideoPartsRow({
-    required this.mainItem,
-    required this.parts,
-    required this.contentPadding,
-    super.key,
-  });
+  const VideoPartsRow({required this.mainItem, required this.parts, required this.contentPadding, super.key});
 
   List<ItemBaseModel> get allParts => [mainItem, ...parts];
 
@@ -79,8 +74,9 @@ class VideoPartsRow extends ConsumerWidget {
           onTap: () => item.play(
             context,
             ref,
-            startPosition:
-                isFirstPart && group != null && group.part1Played ? Duration.zero : item.userData.playBackPosition,
+            startPosition: isFirstPart && group != null && group.part1Played
+                ? Duration.zero
+                : item.userData.playBackPosition,
           ),
         );
       },
@@ -110,7 +106,7 @@ class VideoPartPoster extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.localized;
     final isOffline = ref.watch(offlineStateProvider);
-    final syncedItem = ref.watch(syncedItemProvider(item)).valueOrNull;
+    final syncedItem = ref.watch(syncedItemProvider(item)).value;
 
     // A part is only playable offline once its file has finished downloading.
     final unavailable = isOffline && (syncedItem == null || !syncedItem.videoFile.existsSync());
@@ -119,10 +115,7 @@ class VideoPartPoster extends ConsumerWidget {
     final image = item.images?.primary ?? item.getPosters?.primary ?? fallbackImages?.primary;
     final runtime = item.overview.runTime;
 
-    final placeHolder = Container(
-      height: double.infinity,
-      child: const Icon(Icons.movie_outlined),
-    );
+    final placeHolder = Container(height: double.infinity, child: const Icon(Icons.movie_outlined));
 
     return AspectRatio(
       aspectRatio: 1.76,
@@ -141,11 +134,7 @@ class VideoPartPoster extends ConsumerWidget {
                     color: Theme.of(context).colorScheme.surfaceContainer,
                   ),
                   foregroundDecoration: FladderTheme.defaultPosterDecoration,
-                  child: FladderImage(
-                    image: image,
-                    placeHolder: placeHolder,
-                    blurOnly: unavailable,
-                  ),
+                  child: FladderImage(image: image, placeHolder: placeHolder, blurOnly: unavailable),
                 ),
               ),
               overlays: [
@@ -157,9 +146,7 @@ class VideoPartPoster extends ConsumerWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                       child: Text(
                         l10n.part(partNumber),
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
                       ),
                     ),
                   ),
@@ -170,10 +157,7 @@ class VideoPartPoster extends ConsumerWidget {
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       if (unavailable)
-                        const StatusCard(
-                          color: Colors.orangeAccent,
-                          child: Icon(IconsaxPlusLinear.cloud_cross),
-                        ),
+                        const StatusCard(color: Colors.orangeAccent, child: Icon(IconsaxPlusLinear.cloud_cross)),
                       if (played)
                         StatusCard(
                           color: Theme.of(context).colorScheme.primary,
@@ -197,19 +181,10 @@ class VideoPartPoster extends ConsumerWidget {
           const SizedBox(height: 4),
           Row(
             children: [
-              Flexible(
-                child: Text(
-                  l10n.part(partNumber),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
+              Flexible(child: Text(l10n.part(partNumber), maxLines: 1, overflow: TextOverflow.ellipsis)),
               if (runtime != null && runtime.inSeconds > 1) ...[
                 const SizedBox(width: 4),
-                Text(
-                  runtime.humanize ?? "",
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
+                Text(runtime.humanize ?? "", style: Theme.of(context).textTheme.bodySmall),
               ],
             ],
           ),
