@@ -24,10 +24,7 @@ class MusicArtistModel with MusicArtistModelMappable {
   final String name;
   final String id;
 
-  MusicArtistModel({
-    required this.name,
-    required this.id,
-  });
+  MusicArtistModel({required this.name, required this.id});
 }
 
 @MappableClass()
@@ -64,6 +61,7 @@ class AudioModel extends ItemStreamModel with AudioModelMappable {
     super.canDelete,
     super.canDownload,
     super.jellyType,
+    super.partCount,
   });
 
   @override
@@ -161,7 +159,8 @@ class AudioModel extends ItemStreamModel with AudioModelMappable {
               seriesId: item.albumId ?? item.parentId,
               parentId: item.albumId ?? item.parentId,
             ),
-            ref)
+            ref,
+          )
         : null;
 
     return AudioModel(
@@ -172,9 +171,7 @@ class AudioModel extends ItemStreamModel with AudioModelMappable {
       userData: UserData.fromDto(item.userData),
       parentId: item.albumId ?? item.parentId,
       playlistId: item.playlistItemId,
-      images: images?.copyWith(
-        primary: () => images.primary ?? parentImages?.primary,
-      ),
+      images: images?.copyWith(primary: () => images.primary ?? parentImages?.primary),
       parentImages: parentImages,
       primaryRatio: item.primaryImageAspectRatio,
       mediaStreams: ref != null
@@ -184,10 +181,10 @@ class AudioModel extends ItemStreamModel with AudioModelMappable {
       albumId: item.albumId ?? item.parentId,
       artists:
           item.artistItems?.map((artist) => MusicArtistModel(name: artist.name ?? '', id: artist.id ?? '')).toList() ??
-              const [],
+          const [],
       albumArtists:
           item.albumArtists?.map((artist) => MusicArtistModel(name: artist.name ?? '', id: artist.id ?? '')).toList() ??
-              const [],
+          const [],
       trackNumber: item.indexNumber,
       discNumber: item.parentIndexNumber,
       providerIds: item.providerIds,

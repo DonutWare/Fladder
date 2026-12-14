@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SyncedItem {
 
- String get id; bool get syncing; String? get parentId; String get userId; String? get path; bool get markedForDelete; String? get sortName; int? get fileSize; String? get videoFileName; MediaSegmentsModel? get mediaSegments; TrickPlayModel? get fTrickPlayModel; ImagesData? get fImages; List<Chapter> get fChapters; List<SubStreamModel> get subtitles; bool get unSyncedData;@UserDataJsonSerializer() UserData? get userData; TranscodeDownloadModel? get transcodeDownloadModel;@JsonKey(includeFromJson: false, includeToJson: false) ItemBaseModel? get itemModel;
+ String get id; bool get syncing; String? get parentId; String? get partOfId; int? get partNumber; int? get totalParts; String get userId; String? get path; bool get markedForDelete; String? get sortName; int? get fileSize; String? get videoFileName; MediaSegmentsModel? get mediaSegments; TrickPlayModel? get fTrickPlayModel; ImagesData? get fImages; List<Chapter> get fChapters; List<SubStreamModel> get subtitles; bool get unSyncedData;@UserDataJsonSerializer() UserData? get userData; TranscodeDownloadModel? get transcodeDownloadModel;@JsonKey(includeFromJson: false, includeToJson: false) ItemBaseModel? get itemModel;
 /// Create a copy of SyncedItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,7 +29,7 @@ $SyncedItemCopyWith<SyncedItem> get copyWith => _$SyncedItemCopyWithImpl<SyncedI
 @override
 String toString() {
   final _this = this as SyncedItem;
-  return 'SyncedItem(id: ${_this.id}, syncing: ${_this.syncing}, parentId: ${_this.parentId}, userId: ${_this.userId}, path: ${_this.path}, markedForDelete: ${_this.markedForDelete}, sortName: ${_this.sortName}, fileSize: ${_this.fileSize}, videoFileName: ${_this.videoFileName}, mediaSegments: ${_this.mediaSegments}, fTrickPlayModel: ${_this.fTrickPlayModel}, fImages: ${_this.fImages}, fChapters: ${_this.fChapters}, subtitles: ${_this.subtitles}, unSyncedData: ${_this.unSyncedData}, userData: ${_this.userData}, transcodeDownloadModel: ${_this.transcodeDownloadModel}, itemModel: ${_this.itemModel})';
+  return 'SyncedItem(id: ${_this.id}, syncing: ${_this.syncing}, parentId: ${_this.parentId}, partOfId: ${_this.partOfId}, partNumber: ${_this.partNumber}, totalParts: ${_this.totalParts}, userId: ${_this.userId}, path: ${_this.path}, markedForDelete: ${_this.markedForDelete}, sortName: ${_this.sortName}, fileSize: ${_this.fileSize}, videoFileName: ${_this.videoFileName}, mediaSegments: ${_this.mediaSegments}, fTrickPlayModel: ${_this.fTrickPlayModel}, fImages: ${_this.fImages}, fChapters: ${_this.fChapters}, subtitles: ${_this.subtitles}, unSyncedData: ${_this.unSyncedData}, userData: ${_this.userData}, transcodeDownloadModel: ${_this.transcodeDownloadModel}, itemModel: ${_this.itemModel})';
 }
 
 
@@ -40,7 +40,7 @@ abstract mixin class $SyncedItemCopyWith<$Res>  {
   factory $SyncedItemCopyWith(SyncedItem value, $Res Function(SyncedItem) _then) = _$SyncedItemCopyWithImpl;
 @useResult
 $Res call({
- String id, bool syncing, String? parentId, String userId, String? path, bool markedForDelete, String? sortName, int? fileSize, String? videoFileName, MediaSegmentsModel? mediaSegments, TrickPlayModel? fTrickPlayModel, ImagesData? fImages, List<Chapter> fChapters, List<SubStreamModel> subtitles, bool unSyncedData,@UserDataJsonSerializer() UserData? userData, TranscodeDownloadModel? transcodeDownloadModel,@JsonKey(includeFromJson: false, includeToJson: false) ItemBaseModel? itemModel
+ String id, bool syncing, String? parentId, String? partOfId, int? partNumber, int? totalParts, String userId, String? path, bool markedForDelete, String? sortName, int? fileSize, String? videoFileName, MediaSegmentsModel? mediaSegments, TrickPlayModel? fTrickPlayModel, ImagesData? fImages, List<Chapter> fChapters, List<SubStreamModel> subtitles, bool unSyncedData,@UserDataJsonSerializer() UserData? userData, TranscodeDownloadModel? transcodeDownloadModel,@JsonKey(includeFromJson: false, includeToJson: false) ItemBaseModel? itemModel
 });
 
 
@@ -57,12 +57,15 @@ class _$SyncedItemCopyWithImpl<$Res>
 
 /// Create a copy of SyncedItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? syncing = null,Object? parentId = freezed,Object? userId = null,Object? path = freezed,Object? markedForDelete = null,Object? sortName = freezed,Object? fileSize = freezed,Object? videoFileName = freezed,Object? mediaSegments = freezed,Object? fTrickPlayModel = freezed,Object? fImages = freezed,Object? fChapters = null,Object? subtitles = null,Object? unSyncedData = null,Object? userData = freezed,Object? transcodeDownloadModel = freezed,Object? itemModel = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? syncing = null,Object? parentId = freezed,Object? partOfId = freezed,Object? partNumber = freezed,Object? totalParts = freezed,Object? userId = null,Object? path = freezed,Object? markedForDelete = null,Object? sortName = freezed,Object? fileSize = freezed,Object? videoFileName = freezed,Object? mediaSegments = freezed,Object? fTrickPlayModel = freezed,Object? fImages = freezed,Object? fChapters = null,Object? subtitles = null,Object? unSyncedData = null,Object? userData = freezed,Object? transcodeDownloadModel = freezed,Object? itemModel = freezed,}) {
   return _then(SyncedItem(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,syncing: null == syncing ? _self.syncing : syncing // ignore: cast_nullable_to_non_nullable
 as bool,parentId: freezed == parentId ? _self.parentId : parentId // ignore: cast_nullable_to_non_nullable
-as String?,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
+as String?,partOfId: freezed == partOfId ? _self.partOfId : partOfId // ignore: cast_nullable_to_non_nullable
+as String?,partNumber: freezed == partNumber ? _self.partNumber : partNumber // ignore: cast_nullable_to_non_nullable
+as int?,totalParts: freezed == totalParts ? _self.totalParts : totalParts // ignore: cast_nullable_to_non_nullable
+as int?,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,path: freezed == path ? _self.path : path // ignore: cast_nullable_to_non_nullable
 as String?,markedForDelete: null == markedForDelete ? _self.markedForDelete : markedForDelete // ignore: cast_nullable_to_non_nullable
 as bool,sortName: freezed == sortName ? _self.sortName : sortName // ignore: cast_nullable_to_non_nullable
@@ -186,10 +189,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  bool syncing,  String? parentId,  String userId,  String? path,  bool markedForDelete,  String? sortName,  int? fileSize,  String? videoFileName,  MediaSegmentsModel? mediaSegments,  TrickPlayModel? fTrickPlayModel,  ImagesData? fImages,  List<Chapter> fChapters,  List<SubStreamModel> subtitles,  bool unSyncedData, @UserDataJsonSerializer()  UserData? userData,  TranscodeDownloadModel? transcodeDownloadModel, @JsonKey(includeFromJson: false, includeToJson: false)  ItemBaseModel? itemModel)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  bool syncing,  String? parentId,  String? partOfId,  int? partNumber,  int? totalParts,  String userId,  String? path,  bool markedForDelete,  String? sortName,  int? fileSize,  String? videoFileName,  MediaSegmentsModel? mediaSegments,  TrickPlayModel? fTrickPlayModel,  ImagesData? fImages,  List<Chapter> fChapters,  List<SubStreamModel> subtitles,  bool unSyncedData, @UserDataJsonSerializer()  UserData? userData,  TranscodeDownloadModel? transcodeDownloadModel, @JsonKey(includeFromJson: false, includeToJson: false)  ItemBaseModel? itemModel)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SyncItem() when $default != null:
-return $default(_that.id,_that.syncing,_that.parentId,_that.userId,_that.path,_that.markedForDelete,_that.sortName,_that.fileSize,_that.videoFileName,_that.mediaSegments,_that.fTrickPlayModel,_that.fImages,_that.fChapters,_that.subtitles,_that.unSyncedData,_that.userData,_that.transcodeDownloadModel,_that.itemModel);case _:
+return $default(_that.id,_that.syncing,_that.parentId,_that.partOfId,_that.partNumber,_that.totalParts,_that.userId,_that.path,_that.markedForDelete,_that.sortName,_that.fileSize,_that.videoFileName,_that.mediaSegments,_that.fTrickPlayModel,_that.fImages,_that.fChapters,_that.subtitles,_that.unSyncedData,_that.userData,_that.transcodeDownloadModel,_that.itemModel);case _:
   return orElse();
 
 }
@@ -207,10 +210,10 @@ return $default(_that.id,_that.syncing,_that.parentId,_that.userId,_that.path,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  bool syncing,  String? parentId,  String userId,  String? path,  bool markedForDelete,  String? sortName,  int? fileSize,  String? videoFileName,  MediaSegmentsModel? mediaSegments,  TrickPlayModel? fTrickPlayModel,  ImagesData? fImages,  List<Chapter> fChapters,  List<SubStreamModel> subtitles,  bool unSyncedData, @UserDataJsonSerializer()  UserData? userData,  TranscodeDownloadModel? transcodeDownloadModel, @JsonKey(includeFromJson: false, includeToJson: false)  ItemBaseModel? itemModel)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  bool syncing,  String? parentId,  String? partOfId,  int? partNumber,  int? totalParts,  String userId,  String? path,  bool markedForDelete,  String? sortName,  int? fileSize,  String? videoFileName,  MediaSegmentsModel? mediaSegments,  TrickPlayModel? fTrickPlayModel,  ImagesData? fImages,  List<Chapter> fChapters,  List<SubStreamModel> subtitles,  bool unSyncedData, @UserDataJsonSerializer()  UserData? userData,  TranscodeDownloadModel? transcodeDownloadModel, @JsonKey(includeFromJson: false, includeToJson: false)  ItemBaseModel? itemModel)  $default,) {final _that = this;
 switch (_that) {
 case _SyncItem():
-return $default(_that.id,_that.syncing,_that.parentId,_that.userId,_that.path,_that.markedForDelete,_that.sortName,_that.fileSize,_that.videoFileName,_that.mediaSegments,_that.fTrickPlayModel,_that.fImages,_that.fChapters,_that.subtitles,_that.unSyncedData,_that.userData,_that.transcodeDownloadModel,_that.itemModel);case _:
+return $default(_that.id,_that.syncing,_that.parentId,_that.partOfId,_that.partNumber,_that.totalParts,_that.userId,_that.path,_that.markedForDelete,_that.sortName,_that.fileSize,_that.videoFileName,_that.mediaSegments,_that.fTrickPlayModel,_that.fImages,_that.fChapters,_that.subtitles,_that.unSyncedData,_that.userData,_that.transcodeDownloadModel,_that.itemModel);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -227,10 +230,10 @@ return $default(_that.id,_that.syncing,_that.parentId,_that.userId,_that.path,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  bool syncing,  String? parentId,  String userId,  String? path,  bool markedForDelete,  String? sortName,  int? fileSize,  String? videoFileName,  MediaSegmentsModel? mediaSegments,  TrickPlayModel? fTrickPlayModel,  ImagesData? fImages,  List<Chapter> fChapters,  List<SubStreamModel> subtitles,  bool unSyncedData, @UserDataJsonSerializer()  UserData? userData,  TranscodeDownloadModel? transcodeDownloadModel, @JsonKey(includeFromJson: false, includeToJson: false)  ItemBaseModel? itemModel)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  bool syncing,  String? parentId,  String? partOfId,  int? partNumber,  int? totalParts,  String userId,  String? path,  bool markedForDelete,  String? sortName,  int? fileSize,  String? videoFileName,  MediaSegmentsModel? mediaSegments,  TrickPlayModel? fTrickPlayModel,  ImagesData? fImages,  List<Chapter> fChapters,  List<SubStreamModel> subtitles,  bool unSyncedData, @UserDataJsonSerializer()  UserData? userData,  TranscodeDownloadModel? transcodeDownloadModel, @JsonKey(includeFromJson: false, includeToJson: false)  ItemBaseModel? itemModel)?  $default,) {final _that = this;
 switch (_that) {
 case _SyncItem() when $default != null:
-return $default(_that.id,_that.syncing,_that.parentId,_that.userId,_that.path,_that.markedForDelete,_that.sortName,_that.fileSize,_that.videoFileName,_that.mediaSegments,_that.fTrickPlayModel,_that.fImages,_that.fChapters,_that.subtitles,_that.unSyncedData,_that.userData,_that.transcodeDownloadModel,_that.itemModel);case _:
+return $default(_that.id,_that.syncing,_that.parentId,_that.partOfId,_that.partNumber,_that.totalParts,_that.userId,_that.path,_that.markedForDelete,_that.sortName,_that.fileSize,_that.videoFileName,_that.mediaSegments,_that.fTrickPlayModel,_that.fImages,_that.fChapters,_that.subtitles,_that.unSyncedData,_that.userData,_that.transcodeDownloadModel,_that.itemModel);case _:
   return null;
 
 }
@@ -242,12 +245,15 @@ return $default(_that.id,_that.syncing,_that.parentId,_that.userId,_that.path,_t
 
 
 class _SyncItem extends SyncedItem {
-   _SyncItem({required this.id, this.syncing = false, this.parentId, required this.userId, this.path, this.markedForDelete = false, this.sortName, this.fileSize, this.videoFileName, this.mediaSegments, this.fTrickPlayModel, this.fImages,  List<Chapter> fChapters = const [],  List<SubStreamModel> subtitles = const [], this.unSyncedData = false, @UserDataJsonSerializer() this.userData, this.transcodeDownloadModel, @JsonKey(includeFromJson: false, includeToJson: false) this.itemModel}): _fChapters = fChapters,_subtitles = subtitles,super._();
+   _SyncItem({required this.id, this.syncing = false, this.parentId, this.partOfId, this.partNumber, this.totalParts, required this.userId, this.path, this.markedForDelete = false, this.sortName, this.fileSize, this.videoFileName, this.mediaSegments, this.fTrickPlayModel, this.fImages,  List<Chapter> fChapters = const [],  List<SubStreamModel> subtitles = const [], this.unSyncedData = false, @UserDataJsonSerializer() this.userData, this.transcodeDownloadModel, @JsonKey(includeFromJson: false, includeToJson: false) this.itemModel}): _fChapters = fChapters,_subtitles = subtitles,super._();
   
 
 @override final  String id;
 @override@JsonKey() final  bool syncing;
 @override final  String? parentId;
+@override final  String? partOfId;
+@override final  int? partNumber;
+@override final  int? totalParts;
 @override final  String userId;
 @override final  String? path;
 @override@JsonKey() final  bool markedForDelete;
@@ -288,7 +294,7 @@ _$SyncItemCopyWith<_SyncItem> get copyWith => __$SyncItemCopyWithImpl<_SyncItem>
 
 @override
 String toString() {
-    return 'SyncedItem(id: $id, syncing: $syncing, parentId: $parentId, userId: $userId, path: $path, markedForDelete: $markedForDelete, sortName: $sortName, fileSize: $fileSize, videoFileName: $videoFileName, mediaSegments: $mediaSegments, fTrickPlayModel: $fTrickPlayModel, fImages: $fImages, fChapters: $fChapters, subtitles: $subtitles, unSyncedData: $unSyncedData, userData: $userData, transcodeDownloadModel: $transcodeDownloadModel, itemModel: $itemModel)';
+    return 'SyncedItem(id: $id, syncing: $syncing, parentId: $parentId, partOfId: $partOfId, partNumber: $partNumber, totalParts: $totalParts, userId: $userId, path: $path, markedForDelete: $markedForDelete, sortName: $sortName, fileSize: $fileSize, videoFileName: $videoFileName, mediaSegments: $mediaSegments, fTrickPlayModel: $fTrickPlayModel, fImages: $fImages, fChapters: $fChapters, subtitles: $subtitles, unSyncedData: $unSyncedData, userData: $userData, transcodeDownloadModel: $transcodeDownloadModel, itemModel: $itemModel)';
 }
 
 
@@ -299,7 +305,7 @@ abstract mixin class _$SyncItemCopyWith<$Res> implements $SyncedItemCopyWith<$Re
   factory _$SyncItemCopyWith(_SyncItem value, $Res Function(_SyncItem) _then) = __$SyncItemCopyWithImpl;
 @override @useResult
 $Res call({
- String id, bool syncing, String? parentId, String userId, String? path, bool markedForDelete, String? sortName, int? fileSize, String? videoFileName, MediaSegmentsModel? mediaSegments, TrickPlayModel? fTrickPlayModel, ImagesData? fImages, List<Chapter> fChapters, List<SubStreamModel> subtitles, bool unSyncedData,@UserDataJsonSerializer() UserData? userData, TranscodeDownloadModel? transcodeDownloadModel,@JsonKey(includeFromJson: false, includeToJson: false) ItemBaseModel? itemModel
+ String id, bool syncing, String? parentId, String? partOfId, int? partNumber, int? totalParts, String userId, String? path, bool markedForDelete, String? sortName, int? fileSize, String? videoFileName, MediaSegmentsModel? mediaSegments, TrickPlayModel? fTrickPlayModel, ImagesData? fImages, List<Chapter> fChapters, List<SubStreamModel> subtitles, bool unSyncedData,@UserDataJsonSerializer() UserData? userData, TranscodeDownloadModel? transcodeDownloadModel,@JsonKey(includeFromJson: false, includeToJson: false) ItemBaseModel? itemModel
 });
 
 
@@ -316,12 +322,15 @@ class __$SyncItemCopyWithImpl<$Res>
 
 /// Create a copy of SyncedItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? syncing = null,Object? parentId = freezed,Object? userId = null,Object? path = freezed,Object? markedForDelete = null,Object? sortName = freezed,Object? fileSize = freezed,Object? videoFileName = freezed,Object? mediaSegments = freezed,Object? fTrickPlayModel = freezed,Object? fImages = freezed,Object? fChapters = null,Object? subtitles = null,Object? unSyncedData = null,Object? userData = freezed,Object? transcodeDownloadModel = freezed,Object? itemModel = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? syncing = null,Object? parentId = freezed,Object? partOfId = freezed,Object? partNumber = freezed,Object? totalParts = freezed,Object? userId = null,Object? path = freezed,Object? markedForDelete = null,Object? sortName = freezed,Object? fileSize = freezed,Object? videoFileName = freezed,Object? mediaSegments = freezed,Object? fTrickPlayModel = freezed,Object? fImages = freezed,Object? fChapters = null,Object? subtitles = null,Object? unSyncedData = null,Object? userData = freezed,Object? transcodeDownloadModel = freezed,Object? itemModel = freezed,}) {
   return _then(_SyncItem(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,syncing: null == syncing ? _self.syncing : syncing // ignore: cast_nullable_to_non_nullable
 as bool,parentId: freezed == parentId ? _self.parentId : parentId // ignore: cast_nullable_to_non_nullable
-as String?,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
+as String?,partOfId: freezed == partOfId ? _self.partOfId : partOfId // ignore: cast_nullable_to_non_nullable
+as String?,partNumber: freezed == partNumber ? _self.partNumber : partNumber // ignore: cast_nullable_to_non_nullable
+as int?,totalParts: freezed == totalParts ? _self.totalParts : totalParts // ignore: cast_nullable_to_non_nullable
+as int?,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,path: freezed == path ? _self.path : path // ignore: cast_nullable_to_non_nullable
 as String?,markedForDelete: null == markedForDelete ? _self.markedForDelete : markedForDelete // ignore: cast_nullable_to_non_nullable
 as bool,sortName: freezed == sortName ? _self.sortName : sortName // ignore: cast_nullable_to_non_nullable

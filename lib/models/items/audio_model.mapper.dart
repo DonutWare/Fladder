@@ -223,6 +223,13 @@ class AudioModelMapper extends SubClassMapperBase<AudioModel> {
     _$jellyType,
     opt: true,
   );
+  static int _$partCount(AudioModel v) => v.partCount;
+  static const Field<AudioModel, int> _f$partCount = Field(
+    'partCount',
+    _$partCount,
+    opt: true,
+    def: 1,
+  );
 
   @override
   final MappableFields<AudioModel> fields = const {
@@ -248,6 +255,7 @@ class AudioModelMapper extends SubClassMapperBase<AudioModel> {
     #canDelete: _f$canDelete,
     #canDownload: _f$canDownload,
     #jellyType: _f$jellyType,
+    #partCount: _f$partCount,
   };
   @override
   final bool ignoreNull = true;
@@ -284,6 +292,7 @@ class AudioModelMapper extends SubClassMapperBase<AudioModel> {
       canDelete: data.dec(_f$canDelete),
       canDownload: data.dec(_f$canDownload),
       jellyType: data.dec(_f$jellyType),
+      partCount: data.dec(_f$partCount),
     );
   }
 
@@ -350,6 +359,7 @@ abstract class AudioModelCopyWith<$R, $In extends AudioModel, $Out>
     bool? canDelete,
     bool? canDownload,
     dto.BaseItemKind? jellyType,
+    int? partCount,
   });
   AudioModelCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t);
 }
@@ -423,6 +433,7 @@ class _AudioModelCopyWithImpl<$R, $Out>
     Object? canDelete = $none,
     Object? canDownload = $none,
     Object? jellyType = $none,
+    int? partCount,
   }) => $apply(
     FieldCopyWithData({
       if (album != $none) #album: album,
@@ -447,6 +458,7 @@ class _AudioModelCopyWithImpl<$R, $Out>
       if (canDelete != $none) #canDelete: canDelete,
       if (canDownload != $none) #canDownload: canDownload,
       if (jellyType != $none) #jellyType: jellyType,
+      if (partCount != null) #partCount: partCount,
     }),
   );
   @override
@@ -476,6 +488,7 @@ class _AudioModelCopyWithImpl<$R, $Out>
     canDelete: data.get(#canDelete, or: $value.canDelete),
     canDownload: data.get(#canDownload, or: $value.canDownload),
     jellyType: data.get(#jellyType, or: $value.jellyType),
+    partCount: data.get(#partCount, or: $value.partCount),
   );
 
   @override

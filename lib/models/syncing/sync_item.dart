@@ -19,6 +19,7 @@ import 'package:fladder/models/items/media_segments_model.dart';
 import 'package:fladder/models/items/media_streams_model.dart';
 import 'package:fladder/models/items/photos_model.dart';
 import 'package:fladder/models/items/trick_play_model.dart';
+import 'package:fladder/models/items/video_part_model.dart';
 import 'package:fladder/models/syncing/transcode_download_model.dart';
 import 'package:fladder/util/localization_helper.dart';
 
@@ -32,6 +33,9 @@ abstract class SyncedItem with _$SyncedItem {
     required String id,
     @Default(false) bool syncing,
     String? parentId,
+    String? partOfId,
+    int? partNumber,
+    int? totalParts,
     required String userId,
     String? path,
     @Default(false) bool markedForDelete,
@@ -56,18 +60,14 @@ abstract class SyncedItem with _$SyncedItem {
   List<Chapter> get chapters => fChapters.map((e) => e.copyWith(imageUrl: joinAll({"$path", e.imageUrl}))).toList();
 
   ImagesData? get images => fImages?.copyWith(
-        primary: () => fImages?.primary?.copyWith(path: joinAll(["$path", "${fImages?.primary?.path}"])),
-        logo: () => fImages?.logo?.copyWith(path: joinAll(["$path", "${fImages?.logo?.path}"])),
-        backDrop: () => fImages?.backDrop?.map((e) => e.copyWith(path: joinAll(["$path", (e.path)]))).toList(),
-      );
+    primary: () => fImages?.primary?.copyWith(path: joinAll(["$path", "${fImages?.primary?.path}"])),
+    logo: () => fImages?.logo?.copyWith(path: joinAll(["$path", "${fImages?.logo?.path}"])),
+    backDrop: () => fImages?.backDrop?.map((e) => e.copyWith(path: joinAll(["$path", (e.path)]))).toList(),
+  );
 
   TrickPlayModel? get trickPlayModel => fTrickPlayModel?.copyWith(
-      images: fTrickPlayModel?.images
-              .map(
-                (trickPlayPath) => joinAll(["$path", trickPlayPath]),
-              )
-              .toList() ??
-          []);
+    images: fTrickPlayModel?.images.map((trickPlayPath) => joinAll(["$path", trickPlayPath])).toList() ?? [],
+  );
 
   File get dataFile => File(joinAll(["$path", "data.json"]));
   File get overlayFile => File(joinAll(["$path", "overlay.json"]));
@@ -126,9 +126,9 @@ abstract class SyncedItem with _$SyncedItem {
   Directory get directory => Directory(path ?? "");
 
   TaskStatus get status => switch (videoFile.existsSync()) {
-        true => TaskStatus.complete,
-        _ => TaskStatus.notFound,
-      };
+    true => TaskStatus.complete,
+    _ => TaskStatus.notFound,
+  };
 
   double get totalProgress => 0.0;
 
@@ -174,40 +174,30 @@ abstract class SyncedItem with _$SyncedItem {
       final overlay = jsonDecode(overlayFile.readAsStringSync()) as Map<String, dynamic>;
       itemDto = _applyOverlay(itemDto, overlay);
     }
-    final itemModel = ItemBaseModel.fromBaseDto(itemDto, ref);
-    if (itemModel is PhotoModel) {
-      final hasLocalFile = videoFile.existsSync();
-      final ImagesData? fullImages = switch (itemModel.internalType) {
-        FladderItemType.photo when hasLocalFile => (images ?? ImagesData()).copyWith(
-            primary: () => (images?.primary ?? ImageData(key: id)).copyWith(path: videoFile.path),
-          ),
-        _ when hasLocalFile => images,
-        _ => itemModel.images,
-      };
-      return itemModel.copyWith(
-        thumbnail: images ?? itemModel.thumbnail,
-        images: fullImages,
-        userData: userData,
-      );
-    }
-    return itemModel.copyWith(
-      images: images,
-      userData: userData,
-    );
+    final itemModel = partOfId != null
+        ? VideoPartModel.fromBaseDto(
+            itemDto,
+            ref,
+            parentItemId: partOfId!,
+            partNumber: partNumber ?? 2,
+            totalParts: totalParts ?? 2,
+          )
+        : ItemBaseModel.fromBaseDto(itemDto, ref);
+    return itemModel.copyWith(images: images, userData: userData);
   }
 }
 
 extension StatusExtension on TaskStatus {
   IconData get icon => switch (this) {
-        TaskStatus.enqueued => IconsaxPlusLinear.calendar_circle,
-        TaskStatus.running => IconsaxPlusLinear.arrow_down_1,
-        TaskStatus.complete => IconsaxPlusLinear.tick_circle,
-        TaskStatus.notFound => IconsaxPlusLinear.warning_2,
-        TaskStatus.failed => IconsaxPlusLinear.tag_cross,
-        TaskStatus.canceled => IconsaxPlusLinear.tag_cross,
-        TaskStatus.waitingToRetry => IconsaxPlusLinear.clock,
-        TaskStatus.paused => IconsaxPlusLinear.pause_circle,
-      };
+    TaskStatus.enqueued => IconsaxPlusLinear.calendar_circle,
+    TaskStatus.running => IconsaxPlusLinear.arrow_down_1,
+    TaskStatus.complete => IconsaxPlusLinear.tick_circle,
+    TaskStatus.notFound => IconsaxPlusLinear.warning_2,
+    TaskStatus.failed => IconsaxPlusLinear.tag_cross,
+    TaskStatus.canceled => IconsaxPlusLinear.tag_cross,
+    TaskStatus.waitingToRetry => IconsaxPlusLinear.clock,
+    TaskStatus.paused => IconsaxPlusLinear.pause_circle,
+  };
 
   Color color(BuildContext context) {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
@@ -233,13 +223,13 @@ extension StatusExtension on TaskStatus {
   }
 
   String name(BuildContext context) => switch (this) {
-        TaskStatus.enqueued => context.localized.syncStatusEnqueued,
-        TaskStatus.running => context.localized.syncStatusRunning,
-        TaskStatus.complete => context.localized.syncStatusSynced,
-        TaskStatus.notFound => context.localized.syncStatusNotFound,
-        TaskStatus.failed => context.localized.syncStatusFailed,
-        TaskStatus.canceled => context.localized.syncStatusCanceled,
-        TaskStatus.waitingToRetry => context.localized.syncStatusWaitingToRetry,
-        TaskStatus.paused => context.localized.syncStatusPaused,
-      };
+    TaskStatus.enqueued => context.localized.syncStatusEnqueued,
+    TaskStatus.running => context.localized.syncStatusRunning,
+    TaskStatus.complete => context.localized.syncStatusSynced,
+    TaskStatus.notFound => context.localized.syncStatusNotFound,
+    TaskStatus.failed => context.localized.syncStatusFailed,
+    TaskStatus.canceled => context.localized.syncStatusCanceled,
+    TaskStatus.waitingToRetry => context.localized.syncStatusWaitingToRetry,
+    TaskStatus.paused => context.localized.syncStatusPaused,
+  };
 }

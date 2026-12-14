@@ -98,6 +98,13 @@ class SpecialFeatureModelMapper
   static dto.BaseItemKind? _$jellyType(SpecialFeatureModel v) => v.jellyType;
   static const Field<SpecialFeatureModel, dto.BaseItemKind> _f$jellyType =
       Field('jellyType', _$jellyType, opt: true);
+  static int _$partCount(SpecialFeatureModel v) => v.partCount;
+  static const Field<SpecialFeatureModel, int> _f$partCount = Field(
+    'partCount',
+    _$partCount,
+    opt: true,
+    def: 1,
+  );
 
   @override
   final MappableFields<SpecialFeatureModel> fields = const {
@@ -116,6 +123,7 @@ class SpecialFeatureModelMapper
     #canDelete: _f$canDelete,
     #canDownload: _f$canDownload,
     #jellyType: _f$jellyType,
+    #partCount: _f$partCount,
   };
   @override
   final bool ignoreNull = true;
@@ -145,6 +153,7 @@ class SpecialFeatureModelMapper
       canDelete: data.dec(_f$canDelete),
       canDownload: data.dec(_f$canDownload),
       jellyType: data.dec(_f$jellyType),
+      partCount: data.dec(_f$partCount),
     );
   }
 
@@ -200,6 +209,7 @@ abstract class SpecialFeatureModelCopyWith<
     bool? canDelete,
     bool? canDownload,
     dto.BaseItemKind? jellyType,
+    int? partCount,
   });
   SpecialFeatureModelCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(
     Then<$Out2, $R2> t,
@@ -237,6 +247,7 @@ class _SpecialFeatureModelCopyWithImpl<$R, $Out>
     Object? canDelete = $none,
     Object? canDownload = $none,
     Object? jellyType = $none,
+    int? partCount,
   }) => $apply(
     FieldCopyWithData({
       if (dateAired != $none) #dateAired: dateAired,
@@ -254,6 +265,7 @@ class _SpecialFeatureModelCopyWithImpl<$R, $Out>
       if (canDelete != $none) #canDelete: canDelete,
       if (canDownload != $none) #canDownload: canDownload,
       if (jellyType != $none) #jellyType: jellyType,
+      if (partCount != null) #partCount: partCount,
     }),
   );
   @override
@@ -273,6 +285,7 @@ class _SpecialFeatureModelCopyWithImpl<$R, $Out>
     canDelete: data.get(#canDelete, or: $value.canDelete),
     canDownload: data.get(#canDownload, or: $value.canDownload),
     jellyType: data.get(#jellyType, or: $value.jellyType),
+    partCount: data.get(#partCount, or: $value.partCount),
   );
 
   @override

@@ -157,6 +157,13 @@ class MovieModelMapper extends SubClassMapperBase<MovieModel> {
     _$jellyType,
     opt: true,
   );
+  static int _$partCount(MovieModel v) => v.partCount;
+  static const Field<MovieModel, int> _f$partCount = Field(
+    'partCount',
+    _$partCount,
+    opt: true,
+    def: 1,
+  );
 
   @override
   final MappableFields<MovieModel> fields = const {
@@ -185,6 +192,7 @@ class MovieModelMapper extends SubClassMapperBase<MovieModel> {
     #canDownload: _f$canDownload,
     #canDelete: _f$canDelete,
     #jellyType: _f$jellyType,
+    #partCount: _f$partCount,
   };
   @override
   final bool ignoreNull = true;
@@ -224,6 +232,7 @@ class MovieModelMapper extends SubClassMapperBase<MovieModel> {
       canDownload: data.dec(_f$canDownload),
       canDelete: data.dec(_f$canDelete),
       jellyType: data.dec(_f$jellyType),
+      partCount: data.dec(_f$partCount),
     );
   }
 
@@ -306,6 +315,7 @@ abstract class MovieModelCopyWith<$R, $In extends MovieModel, $Out>
     bool? canDownload,
     bool? canDelete,
     dto.BaseItemKind? jellyType,
+    int? partCount,
   });
   MovieModelCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t);
 }
@@ -411,6 +421,7 @@ class _MovieModelCopyWithImpl<$R, $Out>
     Object? canDownload = $none,
     Object? canDelete = $none,
     Object? jellyType = $none,
+    int? partCount,
   }) => $apply(
     FieldCopyWithData({
       if (originalTitle != null) #originalTitle: originalTitle,
@@ -438,6 +449,7 @@ class _MovieModelCopyWithImpl<$R, $Out>
       if (canDownload != $none) #canDownload: canDownload,
       if (canDelete != $none) #canDelete: canDelete,
       if (jellyType != $none) #jellyType: jellyType,
+      if (partCount != null) #partCount: partCount,
     }),
   );
   @override
@@ -467,6 +479,7 @@ class _MovieModelCopyWithImpl<$R, $Out>
     canDownload: data.get(#canDownload, or: $value.canDownload),
     canDelete: data.get(#canDelete, or: $value.canDelete),
     jellyType: data.get(#jellyType, or: $value.jellyType),
+    partCount: data.get(#partCount, or: $value.partCount),
   );
 
   @override

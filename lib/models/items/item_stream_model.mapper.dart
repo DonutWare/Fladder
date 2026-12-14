@@ -88,6 +88,13 @@ class ItemStreamModelMapper extends SubClassMapperBase<ItemStreamModel> {
     _$jellyType,
     opt: true,
   );
+  static int _$partCount(ItemStreamModel v) => v.partCount;
+  static const Field<ItemStreamModel, int> _f$partCount = Field(
+    'partCount',
+    _$partCount,
+    opt: true,
+    def: 1,
+  );
 
   @override
   final MappableFields<ItemStreamModel> fields = const {
@@ -105,6 +112,7 @@ class ItemStreamModelMapper extends SubClassMapperBase<ItemStreamModel> {
     #canDelete: _f$canDelete,
     #canDownload: _f$canDownload,
     #jellyType: _f$jellyType,
+    #partCount: _f$partCount,
   };
   @override
   final bool ignoreNull = true;
@@ -133,6 +141,7 @@ class ItemStreamModelMapper extends SubClassMapperBase<ItemStreamModel> {
       canDelete: data.dec(_f$canDelete),
       canDownload: data.dec(_f$canDownload),
       jellyType: data.dec(_f$jellyType),
+      partCount: data.dec(_f$partCount),
     );
   }
 
@@ -178,6 +187,7 @@ abstract class ItemStreamModelCopyWith<$R, $In extends ItemStreamModel, $Out>
     bool? canDelete,
     bool? canDownload,
     dto.BaseItemKind? jellyType,
+    int? partCount,
   });
   ItemStreamModelCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(
     Then<$Out2, $R2> t,
@@ -214,6 +224,7 @@ class _ItemStreamModelCopyWithImpl<$R, $Out>
     Object? canDelete = $none,
     Object? canDownload = $none,
     Object? jellyType = $none,
+    int? partCount,
   }) => $apply(
     FieldCopyWithData({
       if (parentImages != $none) #parentImages: parentImages,
@@ -230,6 +241,7 @@ class _ItemStreamModelCopyWithImpl<$R, $Out>
       if (canDelete != $none) #canDelete: canDelete,
       if (canDownload != $none) #canDownload: canDownload,
       if (jellyType != $none) #jellyType: jellyType,
+      if (partCount != null) #partCount: partCount,
     }),
   );
   @override
@@ -248,6 +260,7 @@ class _ItemStreamModelCopyWithImpl<$R, $Out>
     canDelete: data.get(#canDelete, or: $value.canDelete),
     canDownload: data.get(#canDownload, or: $value.canDownload),
     jellyType: data.get(#jellyType, or: $value.jellyType),
+    partCount: data.get(#partCount, or: $value.partCount),
   );
 
   @override
