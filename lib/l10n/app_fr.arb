@@ -2135,5 +2135,57 @@
         }
     },
     "leanBackModeTitle": "Mode Lean-back",
-    "leanBackModeInfo": "Le mode Lean-back est réactivé par défaut sur les appareils AndroidTV. Activer cette option sur les appareils non-AndroidTV peut entraîner un comportement inattendu."
+    "leanBackModeInfo": "Le mode Lean-back est réactivé par défaut sur les appareils AndroidTV. Activer cette option sur les appareils non-AndroidTV peut entraîner un comportement inattendu.",
+    "returnToSyncedLyrics": "Revenir aux paroles synchronisées",
+    "noSyncedLyrics": "Aucunes paroles synchronisées disponibles",
+    "localNetworkPermissionRequest": "Autoriser l'accès au réseau local pour découvrir les serveurs.",
+    "localNetworkPermissionDenied": "L'accès au réseau local est requis. Activez l'autorisation Appareils à proximité dans les paramètres du système.",
+    "openSettings": "Ouvrir les paramètres",
+    "showOnDashboard": "Afficher sur le tableau de bord",
+    "libraryFilters": "Filtres de bibliothèque",
+    "editYourLibraryFilters": "Modifier vos filtres de bibliothèque",
+    "libraryFiltersTitle": "Filtres de bibliothèque",
+    "libraryFiltersDesc": "Les filtres de bibliothèque vous permettent de créer des vues personnalisées de vos bibliothèques selon",
+    "libraryNoFiltersSaved": "Aucun filtre de bibliothèque enregistré",
+    "addTo": "Ajouter à",
+    "deepLinkSwitchUserTitle": "Changer d'utilisateur ?",
+    "deepLinkSwitchUserDesc": "Cet élément n'est pas disponible pour {user}. L'ouvrir en tant que :",
+    "@deepLinkSwitchUserDesc": {
+        "description": "Shown when a link points to an item the current user cannot access, followed by a list of accounts that can",
+        "placeholders": {
+            "user": {
+                "type": "String"
+            }
+        }
+    },
+    "deepLinkSwitchAccountDesc": "Ce lien appartient à {user}. Basculer vers ce compte ?",
+    "@deepLinkSwitchAccountDesc": {
+        "description": "Shown when a notification link was created for another saved account",
+        "placeholders": {
+            "user": {
+                "type": "String"
+            }
+        }
+    },
+    "deepLinkItemNotFound": "Cet élément n'est disponible pour aucun de vos comptes",
+    "settingsServerUrlSetDesc": "Modifiez l'adresse utilisée pour vous connecter à votre serveur Jellyfin. La nouvelle URL doit pointer vers le même serveur.",
+    "subtitleOffsetBackward": "Sous-titres en arrière",
+    "subtitleOffsetForward": "Sous-titres en avant",
+    "subtitleOffset": "Décalage des sous-titres",
+    "refreshRateSwitchingTitle": "Correspondance de la fréquence de rafraîchissement",
+    "refreshRateSwitchingDesc": "Adapter la fréquence de rafraîchissement de l'écran à la fréquence d'images de la vidéo",
+    "lowResourceModeTitle": "Mode économie de ressources",
+    "lowResourceModeDesc": "Utilise moins de mémoire sur les appareils ayant peu de RAM en réduisant les caches et tampons et en désactivant les effets visuels lourds. Le mode automatique l'active sur les appareils disposant de 3 Go de RAM ou moins.",
+    "lowResourceModeAuto": "Automatique",
+    "appLockPattern": "Schéma",
+    "enterPin": "Saisir le code PIN",
+    "confirmPin": "Confirmer le code PIN",
+    "drawPattern": "Dessiner le schéma",
+    "confirmPattern": "Dessiner à nouveau le schéma",
+    "incorrectPatternTryAgain": "Schéma incorrect. Réessayez.",
+    "patternTooShort": "Reliez au moins 4 points",
+    "codeMismatch": "Ne correspond pas. Réessayez.",
+    "unreadableAccountsLogInAgain": "Certains comptes enregistrés n'ont pas pu être chargés. Reconnectez-vous pour les restaurer.",
+    "impellerRendererTitle": "Moteur de rendu Impeller",
+    "impellerRendererDesc": "Utiliser le moteur de rendu Impeller de Flutter. Désactivez-le pour utiliser Skia si les dégradés ou effets s'affichent mal sur votre GPU. Nécessite un redémarrage."
 }
