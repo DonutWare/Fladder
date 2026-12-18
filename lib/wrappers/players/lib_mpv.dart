@@ -523,13 +523,19 @@ class LibMPV extends BasePlayer {
       await _player?.setSubtitleTrack(mpv.SubtitleTrack.no());
       return -1;
     }
+    // External subtitles are added to mpv in the order the user selects them, not in the server's order,
+    // so they can't be looked up by position. Tag them with their url and find them by that instead.
+    final externalUrl = wantedSubtitle.isExternal ? wantedSubtitle.url : null;
+    if (externalUrl != null) {
+      final loadedTrack = subTracks.firstWhereOrNull((track) => track.title == externalUrl);
+      await _player?.setSubtitleTrack(loadedTrack ?? mpv.SubtitleTrack.uri(externalUrl, title: externalUrl));
+      return wantedSubtitle.index;
+    }
     final index = playbackModel.subStreams?.sublist(1).indexWhere((element) => element.id == wantedSubtitle.id) ?? -1;
     if (!wantedSubtitle.isExternal) await _awaitTrack(index, (tracks) => tracks.subtitle.length);
     final internalTrack = subTracks.getRange(2, subTracks.length).toList();
     final subTrack = internalTrack.elementAtOrNull(index);
-    if (wantedSubtitle.isExternal && wantedSubtitle.url != null && subTrack == null) {
-      await _player?.setSubtitleTrack(mpv.SubtitleTrack.uri(wantedSubtitle.url!));
-    } else if (subTrack != null) {
+    if (subTrack != null) {
       await _player?.setSubtitleTrack(subTrack);
     }
     return wantedSubtitle.index;
