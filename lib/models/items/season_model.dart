@@ -115,7 +115,8 @@ class SeasonModel extends ItemBaseModel with SeasonModelMappable {
         sortName: '',
         status: "",
         name: seriesName,
-        id: parentId ?? "",
+        // Jellyfin 12 no longer returns ParentId for seasons unless requested; SeriesId is always set.
+        id: seriesId.isNotEmpty ? seriesId : parentId ?? "",
         playlistId: playlistId,
         overview: overview,
         parentId: parentId,
