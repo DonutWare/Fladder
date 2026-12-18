@@ -369,12 +369,14 @@ class ViewNavigationItem extends ConsumerWidget {
     final routerUrl = context.router.currentUrl;
     final selected = routerUrl.contains("parentId=${view.id}&") && !routerUrl.contains("filter");
 
+    final isAdmin = ref.watch(userProvider.select((value) => value?.policy?.isAdministrator ?? false));
     final actions = [
-      ItemActionButton(
-        label: Text(context.localized.scanLibrary),
-        icon: const Icon(IconsaxPlusLinear.refresh),
-        action: () => showRefreshPopup(context, view.id, view.name),
-      )
+      if (isAdmin)
+        ItemActionButton(
+          label: Text(context.localized.scanLibrary),
+          icon: const Icon(IconsaxPlusLinear.refresh),
+          action: () => showRefreshPopup(context, view.id, view.name),
+        )
     ];
     return CustomTooltip(
       tooltipContent: expandedSideBar
@@ -398,20 +400,24 @@ class ViewNavigationItem extends ConsumerWidget {
         true,
         shouldExpand,
         () => view.navigateToView(context),
-        onSecondaryTapDown: (details) => showItemContextMenu(
-          context,
-          ref,
-          details.globalPosition,
-          actions,
-        ),
-        onLongPress: () => showBottomSheetPill(
-          context: context,
-          content: (context, scrollController) => ListView(
-            shrinkWrap: true,
-            controller: scrollController,
-            children: actions.listTileItems(context, useIcons: true),
-          ),
-        ),
+        onSecondaryTapDown: actions.isEmpty
+            ? null
+            : (details) => showItemContextMenu(
+                  context,
+                  ref,
+                  details.globalPosition,
+                  actions,
+                ),
+        onLongPress: actions.isEmpty
+            ? null
+            : () => showBottomSheetPill(
+                  context: context,
+                  content: (context, scrollController) => ListView(
+                    shrinkWrap: true,
+                    controller: scrollController,
+                    children: actions.listTileItems(context, useIcons: true),
+                  ),
+                ),
         customIcon: usePostersForLibrary ? view.createIcon(context, selected: selected) : null,
         trailing: actions,
       ),

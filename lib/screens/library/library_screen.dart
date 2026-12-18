@@ -13,6 +13,7 @@ import 'package:fladder/models/recommended_model.dart';
 import 'package:fladder/models/view_model.dart';
 import 'package:fladder/providers/library_screen_provider.dart';
 import 'package:fladder/providers/settings/client_settings_provider.dart';
+import 'package:fladder/providers/user_provider.dart';
 import 'package:fladder/routes/auto_router.gr.dart';
 import 'package:fladder/screens/home_screen.dart';
 import 'package:fladder/screens/metadata/refresh_metadata.dart';
@@ -58,6 +59,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> with SingleTicker
     final recommendations = libraryScreenState.recommendations;
     final favourites = libraryScreenState.favourites;
     final selectedView = libraryScreenState.selectedViewModel;
+    final isAdmin = ref.watch(userProvider.select((value) => value?.policy?.isAdministrator ?? false));
     final viewTypes = libraryScreenState.viewType;
     final genres = libraryScreenState.genres;
     final padding = AdaptiveLayout.adaptivePadding(context);
@@ -147,15 +149,17 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> with SingleTicker
                               selectedValues: viewTypes,
                               onSelected: (value) => ref.read(libraryScreenProvider.notifier).setViewType(value),
                             ),
-                            const Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 4.0),
-                              child: VerticalDivider(),
-                            ),
-                            ElevatedButton.icon(
-                              onPressed: () => showRefreshPopup(context, selectedView.id, selectedView.name),
-                              label: Text(context.localized.scanLibrary),
-                              icon: const Icon(IconsaxPlusLinear.refresh),
-                            ),
+                            if (isAdmin) ...[
+                              const Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 4.0),
+                                child: VerticalDivider(),
+                              ),
+                              ElevatedButton.icon(
+                                onPressed: () => showRefreshPopup(context, selectedView.id, selectedView.name),
+                                label: Text(context.localized.scanLibrary),
+                                icon: const Icon(IconsaxPlusLinear.refresh),
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -269,6 +273,7 @@ class LibraryRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isAdmin = ref.watch(userProvider.select((value) => value?.policy?.isAdministrator ?? false));
     return HorizontalList(
       label: context.localized.library(views.length),
       items: views,
@@ -285,11 +290,12 @@ class LibraryRow extends ConsumerWidget {
             icon: const Icon(IconsaxPlusLinear.search_normal),
             action: () => context.pushRoute(LibrarySearchRoute(parentId: [view.id])),
           ),
-          ItemActionButton(
-            label: Text(context.localized.scanLibrary),
-            icon: const Icon(IconsaxPlusLinear.refresh),
-            action: () => showRefreshPopup(context, view.id, view.name),
-          ),
+          if (isAdmin)
+            ItemActionButton(
+              label: Text(context.localized.scanLibrary),
+              icon: const Icon(IconsaxPlusLinear.refresh),
+              action: () => showRefreshPopup(context, view.id, view.name),
+            ),
           ...?viewActions?.call(view),
         ];
         return Column(
