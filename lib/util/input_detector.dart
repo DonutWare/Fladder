@@ -67,7 +67,10 @@ class _InputDetectorState extends State<InputDetector> {
   }
 
   void _handlePointerEvent(PointerEvent event) {
-    if (event is PointerDownEvent) {
+    // Moving the mouse after arrow-key navigation switches back to pointer input, like a click does.
+    if (event is PointerHoverEvent && event.kind == PointerDeviceKind.mouse && event.delta != Offset.zero) {
+      _updateInputDevice(InputDevice.pointer);
+    } else if (event is PointerDownEvent) {
       if (event.kind == PointerDeviceKind.touch) {
         _updateInputDevice(InputDevice.touch);
       } else if (event.kind == PointerDeviceKind.mouse) {
@@ -91,6 +94,7 @@ class _InputDetectorState extends State<InputDetector> {
   Widget build(BuildContext context) {
     return Listener(
       onPointerDown: _handlePointerEvent,
+      onPointerHover: _handlePointerEvent,
       behavior: HitTestBehavior.translucent,
       child: IgnorePointer(
         ignoring: _currentInput == InputDevice.dPad,
