@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:developer';
+import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:macos_window_utils/window_manipulator.dart';
@@ -28,6 +30,15 @@ class DesktopAppWrapper extends BaseAppWrapper {
 }
 
 class _DesktopAppWrapperState extends BaseAppWrapperState<DesktopAppWrapper> with WindowListener {
+  late final AppLifecycleListener _lifecycleListener;
+  Future<void>? _closingStop;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycleListener = AppLifecycleListener(onExitRequested: _onExitRequested);
+  }
+
   @override
   bool get enableAppLinks => !ref.read(argumentsStateProvider).newWindow;
 
@@ -68,13 +79,21 @@ class _DesktopAppWrapperState extends BaseAppWrapperState<DesktopAppWrapper> wit
 
   @override
   void dispose() {
+    _lifecycleListener.dispose();
     windowManager.removeListener(this);
     super.dispose();
   }
 
+  // Quitting (window closed, Cmd+Q) would otherwise end the process before the stop is reported to the server.
+  Future<AppExitResponse> _onExitRequested() async {
+    final stop = _closingStop ?? ref.read(videoPlayerProvider).stop();
+    await stop.timeout(const Duration(seconds: 3), onTimeout: () {});
+    return AppExitResponse.exit;
+  }
+
   @override
   void onWindowClose() {
-    ref.read(videoPlayerProvider).stop();
+    _closingStop = ref.read(videoPlayerProvider).stop();
     ref.read(clientSettingsProvider.notifier).closeDirectory();
     super.onWindowClose();
   }
