@@ -121,7 +121,9 @@ class LibMPV extends BasePlayer {
       await native.setProperty('force-seekable', 'yes');
       await native.setProperty('gapless-audio', 'yes');
       await native.setProperty('cache', 'yes');
-      await native.setProperty('demuxer-max-bytes', _lowResourceMode ? '64M' : '150M');
+      // Forward cache: the user's buffer size, but never below the minimum playback needs.
+      final minForwardCacheMb = _lowResourceMode ? 64 : 150;
+      await native.setProperty('demuxer-max-bytes', '${math.max(_settings.bufferSize, minForwardCacheMb)}M');
       await native.setProperty('network-timeout', '60');
       await native.setProperty('stream-buffer-size', '4M');
       await native.setProperty('prefetch-playlist', 'yes');
