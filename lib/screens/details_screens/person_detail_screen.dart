@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import 'package:fladder/models/items/item_shared_models.dart';
+import 'package:fladder/models/settings/client_settings_model.dart';
 import 'package:fladder/providers/items/person_details_provider.dart';
+import 'package:fladder/providers/settings/client_settings_provider.dart';
 import 'package:fladder/providers/user_provider.dart';
 import 'package:fladder/screens/seerr/widgets/seerr_poster_row.dart';
 import 'package:fladder/screens/shared/detail_scaffold.dart';
@@ -33,12 +35,14 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final details = ref.watch(providerID);
+    final showBackgroundPosters =
+        ref.watch(clientSettingsProvider.select((value) => value.backgroundImage != BackgroundType.disabled));
     return DetailScaffold(
       label: details?.name ?? "",
       onRefresh: () async {
         await ref.read(providerID.notifier).fetchPerson(widget.person);
       },
-      backDrops: [...?details?.movies, ...?details?.series].random().firstOrNull?.images,
+      backDrops: showBackgroundPosters ? [...?details?.movies, ...?details?.series].random().firstOrNull?.images : null,
       content: (context, padding) => [
         SizedBox(height: MediaQuery.of(context).size.height / 6),
         Padding(
