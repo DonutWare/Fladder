@@ -86,8 +86,11 @@ class _DesktopAppWrapperState extends BaseAppWrapperState<DesktopAppWrapper> wit
 
   // Quitting (window closed, Cmd+Q) would otherwise end the process before the stop is reported to the server.
   Future<AppExitResponse> _onExitRequested() async {
-    final stop = _closingStop ?? ref.read(videoPlayerProvider).stop();
+    final player = ref.read(videoPlayerProvider);
+    final stop = _closingStop ?? player.stop();
     await stop.timeout(const Duration(seconds: 3), onTimeout: () {});
+    // mpv's core thread keeps calling into Dart until the player is disposed, which crashes the app on exit.
+    await player.dispose().timeout(const Duration(seconds: 2), onTimeout: () {});
     return AppExitResponse.exit;
   }
 

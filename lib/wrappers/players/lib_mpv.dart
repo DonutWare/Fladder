@@ -148,11 +148,12 @@ class LibMPV extends BasePlayer {
     _fadeTimer = null;
     _crossfadeGeneration++;
     _cancelPlayerStreams();
-    _player?.stop();
-    _player?.dispose();
+    final player = _player;
     _player = null;
     _retryTimer?.cancel();
     _retryTimer = null;
+    // Disposing clears mpv's wakeup callback; await it so callers can rely on mpv no longer calling into Dart.
+    await player?.dispose();
   }
 
   void setState(PlayerState state) {
