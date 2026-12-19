@@ -125,7 +125,7 @@ class _VideoPlayerNextWrapperState extends ConsumerState<VideoPlayerNextWrapper>
     clearOverlaySettings();
     ref.read(videoPlayerProvider).stop();
     await WidgetsBinding.instance.endOfFrame;
-    if (context.mounted) Navigator.of(context).pop();
+    if (mounted) Navigator.of(context).pop();
   }
 
   Future<void> clearOverlaySettings() async {
@@ -162,6 +162,7 @@ class _VideoPlayerNextWrapperState extends ConsumerState<VideoPlayerNextWrapper>
         children: [
           if (nextUp != null)
             AnimatedAlign(
+              key: const Key("nextUpCard"),
               duration: animSpeed,
               alignment: portraitMode ? Alignment.bottomCenter : Alignment.centerRight,
               child: AnimatedOpacity(
@@ -228,6 +229,7 @@ class _VideoPlayerNextWrapperState extends ConsumerState<VideoPlayerNextWrapper>
               ),
             ),
           AnimatedAlign(
+            key: const Key("videoContainer"),
             duration: animSpeed,
             alignment: portraitMode ? Alignment.topCenter : Alignment.centerLeft,
             child: AnimatedPadding(
@@ -243,6 +245,7 @@ class _VideoPlayerNextWrapperState extends ConsumerState<VideoPlayerNextWrapper>
                   children: [
                     if (currentItem != null)
                       AnimatedFadeSize(
+                        key: const Key("currItem"),
                         duration: animSpeed,
                         child: show
                             ? Padding(
@@ -287,6 +290,7 @@ class _VideoPlayerNextWrapperState extends ConsumerState<VideoPlayerNextWrapper>
                             : const SizedBox.shrink(),
                       ),
                     Flexible(
+                      key: const Key("videoControls"),
                       child: Stack(
                         fit: StackFit.passthrough,
                         children: [
