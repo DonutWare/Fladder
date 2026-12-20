@@ -40,43 +40,51 @@ class VideoPlayerXRay extends ConsumerWidget {
         child: SafeArea(
           top: false,
           bottom: false,
-          child: Align(
-            alignment: Alignment.topRight,
-            child: Padding(
-              // In line with the progress bar, and clear of the subtitles where there is room
-              padding: large ? const EdgeInsets.fromLTRB(0, 16, 28, 80) : const EdgeInsets.fromLTRB(0, 4, 16, 4),
-              child: SizedBox(
-                width: large ? 360 : 260,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.only(bottom: large ? 12 : 6),
-                      child: Text(
-                        context.localized.xrayInThisScene,
-                        style: (large ? theme.textTheme.titleLarge : theme.textTheme.titleMedium)?.copyWith(
-                          color: theme.colorScheme.onSurface,
-                          fontWeight: FontWeight.bold,
-                          shadows: const [Shadow(blurRadius: 4)],
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // A phone on its side
+              final short = constraints.maxHeight < 200;
+              return Align(
+                alignment: Alignment.topRight,
+                child: Padding(
+                  // In line with the progress bar, and clear of the subtitles where there is room
+                  padding: large ? const EdgeInsets.fromLTRB(0, 16, 28, 80) : const EdgeInsets.fromLTRB(0, 4, 16, 4),
+                  child: SizedBox(
+                    width: large ? 360 : 260,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (!short)
+                          Padding(
+                            padding: EdgeInsets.only(bottom: large ? 12 : 6),
+                            child: Text(
+                              context.localized.xrayInThisScene,
+                              style: (large ? theme.textTheme.titleLarge : theme.textTheme.titleMedium)?.copyWith(
+                                color: theme.colorScheme.onSurface,
+                                fontWeight: FontWeight.bold,
+                                shadows: const [Shadow(blurRadius: 4)],
+                              ),
+                            ),
+                          ),
+                        Flexible(
+                          child: ListView.separated(
+                            // Back to the top for another scene
+                            key: ObjectKey(scene),
+                            shrinkWrap: true,
+                            padding: EdgeInsets.zero,
+                            itemCount: people.length,
+                            separatorBuilder: (context, index) => SizedBox(height: large ? 10 : 6),
+                            itemBuilder: (context, index) =>
+                                _PersonRow(person: people[index], large: large, short: short),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                    Flexible(
-                      child: ListView.separated(
-                        // Back to the top for another scene
-                        key: ObjectKey(scene),
-                        shrinkWrap: true,
-                        padding: EdgeInsets.zero,
-                        itemCount: people.length,
-                        separatorBuilder: (context, index) => SizedBox(height: large ? 10 : 6),
-                        itemBuilder: (context, index) => _PersonRow(person: people[index], large: large),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
+              );
+            },
           ),
         ),
       ),
@@ -87,8 +95,9 @@ class VideoPlayerXRay extends ConsumerWidget {
 class _PersonRow extends ConsumerWidget {
   final XRayPerson person;
   final bool large;
+  final bool short;
 
-  const _PersonRow({required this.person, required this.large});
+  const _PersonRow({required this.person, required this.large, required this.short});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -98,10 +107,7 @@ class _PersonRow extends ConsumerWidget {
     final placeHolder = Container(
       color: theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
       alignment: Alignment.center,
-      child: Text(
-        person.name.getInitials(),
-        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-      ),
+      child: Text(person.name.getInitials(), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
     );
     return Card(
       elevation: 0,
@@ -112,8 +118,8 @@ class _PersonRow extends ConsumerWidget {
           spacing: large ? 16 : 10,
           children: [
             Container(
-              width: large ? 64 : 44,
-              height: large ? 80 : 55,
+              width: large ? 64 : (short ? 36 : 44),
+              height: large ? 80 : (short ? 45 : 55),
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(borderRadius: FladderTheme.smallShape.borderRadius),
               foregroundDecoration: FladderTheme.defaultPosterDecoration,

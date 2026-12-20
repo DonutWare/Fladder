@@ -75,7 +75,7 @@ void main() {
                     child: const XRayToggleButton(),
                   ),
                   Expanded(child: VideoPlayerXRay(controlsVisible: controls)),
-                  Container(height: size.shortestSide >= 600 ? 190 : 130, color: Colors.black54),
+                  Container(height: size.shortestSide >= 600 ? 190 : 142, color: Colors.black54),
                 ],
               ),
             ),
@@ -141,6 +141,14 @@ void main() {
       await tester.scrollUntilVisible(find.text('Person Number 12'), 100);
       expect(find.text('Person Number 12'), findsOneWidget);
     }
+  });
+
+  testWidgets('two people fit on a phone on its side', (tester) async {
+    final container = await show(tester, size: const Size(800, 360), data: xray);
+    play(container, playing: true, seconds: 1);
+    await tester.pumpAndSettle();
+    expect(find.text('In this scene'), findsNothing);
+    expect(tester.state<ScrollableState>(find.byType(Scrollable)).position.maxScrollExtent, 0);
   });
 
   testWidgets('the button turns the list off and that is remembered', (tester) async {
