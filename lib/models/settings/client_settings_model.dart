@@ -134,6 +134,7 @@ abstract class ClientSettingsModel with _$ClientSettingsModel {
     String? lastViewedUpdate,
     int? libraryPageSize,
     EpisodeDetailsViewType? episodeViewType,
+    EpisodeDetailsViewType? seriesEpisodeViewType,
     @Default({}) Map<GlobalHotKeys, KeyCombination> shortcuts,
   }) = _ClientSettingsModel;
 

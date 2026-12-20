@@ -80,6 +80,10 @@ _ClientSettingsModel _$ClientSettingsModelFromJson(
     _$EpisodeDetailsViewTypeEnumMap,
     json['episodeViewType'],
   ),
+  seriesEpisodeViewType: $enumDecodeNullable(
+    _$EpisodeDetailsViewTypeEnumMap,
+    json['seriesEpisodeViewType'],
+  ),
   shortcuts:
       (json['shortcuts'] as Map<String, dynamic>?)?.map(
         (k, e) => MapEntry(
@@ -130,6 +134,8 @@ Map<String, dynamic> _$ClientSettingsModelToJson(
   'lastViewedUpdate': instance.lastViewedUpdate,
   'libraryPageSize': instance.libraryPageSize,
   'episodeViewType': _$EpisodeDetailsViewTypeEnumMap[instance.episodeViewType],
+  'seriesEpisodeViewType':
+      _$EpisodeDetailsViewTypeEnumMap[instance.seriesEpisodeViewType],
   'shortcuts': instance.shortcuts.map(
     (k, e) => MapEntry(_$GlobalHotKeysEnumMap[k]!, e),
   ),

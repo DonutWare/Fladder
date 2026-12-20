@@ -55,7 +55,7 @@ class _SeriesDetailScreenState extends ConsumerState<SeriesDetailScreen> {
         AdaptiveLayout.viewSizeOf(context) != ViewSize.phone ? WrapAlignment.start : WrapAlignment.center;
 
     final currentEpisode = details?.nextUp;
-    final episodeViewType = ref.watch(clientSettingsProvider.select((value) => value.episodeViewType));
+    final episodeViewType = ref.watch(clientSettingsProvider.select((value) => value.seriesEpisodeViewType));
 
     return DetailScaffold(
       label: details?.name ?? "",
@@ -149,7 +149,7 @@ class _SeriesDetailScreenState extends ConsumerState<SeriesDetailScreen> {
                       EpisodeViewTypeSelector(
                         options: const [null, ...EpisodeDetailsViewType.values],
                         selected: episodeViewType,
-                        onChanged: (value) => ref.read(clientSettingsProvider.notifier).setEpisodeViewType(value),
+                        onChanged: (value) => ref.read(clientSettingsProvider.notifier).setSeriesEpisodeViewType(value),
                         showLabels: false,
                       ),
                   ],
