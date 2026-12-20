@@ -36,6 +36,7 @@ import 'package:fladder/screens/video_player/components/video_player_seek_indica
 import 'package:fladder/screens/video_player/components/video_player_speed_indicator.dart';
 import 'package:fladder/screens/video_player/components/video_player_subtitle_offset_indicator.dart';
 import 'package:fladder/screens/video_player/components/video_player_volume_indicator.dart';
+import 'package:fladder/screens/video_player/components/video_player_xray.dart';
 import 'package:fladder/screens/video_player/components/video_progress_bar.dart';
 import 'package:fladder/screens/video_player/components/video_volume_slider.dart';
 import 'package:fladder/util/adaptive_layout/adaptive_layout.dart';
@@ -209,6 +210,7 @@ class _DesktopControlsState extends ConsumerState<DesktopControls> {
                                 ),
                               ),
                             ),
+                            VideoPlayerXRay(controlsVisible: showOverlay),
                             VideoPlayerSeekIndicator(controller: _seekController),
                             const VideoPlayerVolumeIndicator(),
                             const VideoPlayerSubtitleOffsetIndicator(),
