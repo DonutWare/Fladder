@@ -30,6 +30,7 @@ void main() {
   );
 
   final shot = GlobalKey();
+  final top = GlobalKey();
 
   Future<ProviderContainer> show(
     WidgetTester tester, {
@@ -61,10 +62,18 @@ void main() {
             key: shot,
             child: Scaffold(
               backgroundColor: Colors.blueGrey,
-              body: Stack(
+              // As high as the controls of the player
+              body: Column(
                 children: [
-                  VideoPlayerXRay(controlsVisible: controls),
-                  const Align(alignment: Alignment.topRight, child: XRayToggleButton()),
+                  Container(
+                    key: top,
+                    height: size.shortestSide >= 600 ? 180 : 90,
+                    color: Colors.black54,
+                    alignment: Alignment.topRight,
+                    child: const XRayToggleButton(),
+                  ),
+                  Expanded(child: VideoPlayerXRay(controlsVisible: controls)),
+                  Container(height: size.shortestSide >= 600 ? 190 : 130, color: Colors.black54),
                 ],
               ),
             ),
@@ -111,6 +120,8 @@ void main() {
     expect(opacity(tester), 1);
     expect(find.text('Person Number 2'), findsOneWidget);
     expect(find.text('Person Number 3'), findsNothing);
+    expect(tester.getTopRight(find.byType(ListView)).dx, 1180 - 28);
+    expect(tester.getTopLeft(find.text('In this scene')).dy - tester.getBottomLeft(find.byKey(top)).dy, 16);
     await save(tester, 'tablet');
 
     play(container, playing: false, seconds: 30);

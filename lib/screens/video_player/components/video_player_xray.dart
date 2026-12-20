@@ -13,7 +13,7 @@ import 'package:fladder/util/fladder_image.dart';
 import 'package:fladder/util/localization_helper.dart';
 
 /// Lists who is in the current scene, while the controls are visible or the video is paused.
-/// Goes between the controls at the top and at the bottom, starting right under the title.
+/// Goes between the controls at the top and at the bottom, starting at the top right.
 class VideoPlayerXRay extends ConsumerWidget {
   final bool controlsVisible;
 
@@ -39,10 +39,10 @@ class VideoPlayerXRay extends ConsumerWidget {
           top: false,
           bottom: false,
           child: Align(
-            alignment: Alignment.topLeft,
+            alignment: Alignment.topRight,
             child: Padding(
               // In line with the progress bar, and clear of the subtitles where there is room
-              padding: large ? const EdgeInsets.fromLTRB(28, 16, 0, 80) : const EdgeInsets.fromLTRB(16, 4, 0, 4),
+              padding: large ? const EdgeInsets.fromLTRB(0, 16, 28, 80) : const EdgeInsets.fromLTRB(0, 4, 16, 4),
               child: SizedBox(
                 width: large ? 340 : 260,
                 child: Column(
