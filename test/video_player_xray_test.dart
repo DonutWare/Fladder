@@ -128,7 +128,6 @@ void main() {
                   ),
           ),
         ),
-        ),
       ),
     );
     // The player hides its controls after a while
