@@ -12,27 +12,27 @@ import 'package:fladder/theme.dart';
 import 'package:fladder/util/fladder_image.dart';
 import 'package:fladder/util/localization_helper.dart';
 import 'package:fladder/util/string_extensions.dart';
+import 'package:fladder/widgets/shared/modal_side_sheet.dart';
+
+/// Phones have no room for the list over the video: there it is in a side sheet instead.
+bool xrayInSheet(BuildContext context) => MediaQuery.sizeOf(context).shortestSide < 600;
 
 /// Lists who is in the current scene, while the controls are visible or the video is paused.
 /// Goes between the controls at the top and at the bottom, starting at the top right.
 class VideoPlayerXRay extends ConsumerWidget {
   final bool controlsVisible;
 
-  /// Beside the title instead, with smaller photos and no heading.
-  final bool compact;
-
-  const VideoPlayerXRay({required this.controlsVisible, this.compact = false, super.key});
+  const VideoPlayerXRay({required this.controlsVisible, super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final xray = ref.watch(xrayProvider).asData?.value;
-    if (xray == null) return const SizedBox.shrink();
+    if (xray == null || xrayInSheet(context)) return const SizedBox.shrink();
     final enabled = ref.watch(xrayEnabledProvider);
     final scene = ref.watch(mediaPlaybackProvider.select((value) => xray.sceneAt(value.position)));
     final playing = ref.watch(mediaPlaybackProvider.select((value) => value.playing));
     final people = scene == null ? const <XRayPerson>[] : xray.peopleIn(scene);
     final visible = enabled && people.isNotEmpty && (controlsVisible || !playing);
-    final large = MediaQuery.sizeOf(context).shortestSide >= 600;
     final theme = Theme.of(context);
 
     return IgnorePointer(
@@ -47,30 +47,24 @@ class VideoPlayerXRay extends ConsumerWidget {
             alignment: Alignment.topRight,
             child: Padding(
               // In line with the progress bar, and clear of the subtitles where there is room
-              padding: switch ((compact, large)) {
-                // Next to the two buttons at the top
-                (true, _) => EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 4, right: 132),
-                (_, true) => const EdgeInsets.fromLTRB(0, 16, 28, 80),
-                _ => const EdgeInsets.fromLTRB(0, 4, 16, 4),
-              },
+              padding: const EdgeInsets.fromLTRB(0, 16, 28, 80),
               child: SizedBox(
-                width: large ? 360 : (compact ? 232 : 260),
+                width: 360,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (!compact)
-                      Padding(
-                        padding: EdgeInsets.only(bottom: large ? 12 : 6),
-                        child: Text(
-                          context.localized.xrayInThisScene,
-                          style: (large ? theme.textTheme.titleLarge : theme.textTheme.titleMedium)?.copyWith(
-                            color: theme.colorScheme.onSurface,
-                            fontWeight: FontWeight.bold,
-                            shadows: const [Shadow(blurRadius: 4)],
-                          ),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Text(
+                        context.localized.xrayInThisScene,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: theme.colorScheme.onSurface,
+                          fontWeight: FontWeight.bold,
+                          shadows: const [Shadow(blurRadius: 4)],
                         ),
                       ),
+                    ),
                     Flexible(
                       child: ListView.separated(
                         // Back to the top for another scene
@@ -78,9 +72,8 @@ class VideoPlayerXRay extends ConsumerWidget {
                         shrinkWrap: true,
                         padding: EdgeInsets.zero,
                         itemCount: people.length,
-                        separatorBuilder: (context, index) => SizedBox(height: large ? 10 : 6),
-                        itemBuilder: (context, index) =>
-                            _PersonRow(person: people[index], large: large, compact: compact),
+                        separatorBuilder: (context, index) => const SizedBox(height: 10),
+                        itemBuilder: (context, index) => _PersonRow(person: people[index], large: true),
                       ),
                     ),
                   ],
@@ -94,12 +87,36 @@ class VideoPlayerXRay extends ConsumerWidget {
   }
 }
 
+/// The people of the current scene in a side sheet, kept up to date while the video plays.
+class _XRaySheetContent extends ConsumerWidget {
+  const _XRaySheetContent();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final xray = ref.watch(xrayProvider).asData?.value;
+    final scene = ref.watch(mediaPlaybackProvider.select((value) => xray?.sceneAt(value.position)));
+    final people = scene == null ? const <XRayPerson>[] : xray!.peopleIn(scene);
+    if (people.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Text(context.localized.xrayNobody, style: Theme.of(context).textTheme.bodyLarge),
+      );
+    }
+    return ListView.separated(
+      key: ObjectKey(scene),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      itemCount: people.length,
+      separatorBuilder: (context, index) => const SizedBox(height: 8),
+      itemBuilder: (context, index) => _PersonRow(person: people[index], large: false),
+    );
+  }
+}
+
 class _PersonRow extends ConsumerWidget {
   final XRayPerson person;
   final bool large;
-  final bool compact;
 
-  const _PersonRow({required this.person, required this.large, required this.compact});
+  const _PersonRow({required this.person, required this.large});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -113,15 +130,16 @@ class _PersonRow extends ConsumerWidget {
     );
     return Card(
       elevation: 0,
-      color: theme.colorScheme.surface.withValues(alpha: 0.75),
+      // Over the video, or on the side sheet
+      color: large ? theme.colorScheme.surface.withValues(alpha: 0.75) : theme.colorScheme.surfaceContainerHigh,
       child: Padding(
-        padding: EdgeInsets.all(large ? 10 : 6),
+        padding: EdgeInsets.all(large ? 10 : 8),
         child: Row(
-          spacing: large ? 16 : 10,
+          spacing: large ? 16 : 12,
           children: [
             Container(
-              width: large ? 64 : (compact ? 36 : 44),
-              height: large ? 80 : (compact ? 45 : 55),
+              width: large ? 64 : 48,
+              height: large ? 80 : 60,
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(borderRadius: FladderTheme.smallShape.borderRadius),
               foregroundDecoration: FladderTheme.defaultPosterDecoration,
@@ -167,20 +185,29 @@ class _PersonRow extends ConsumerWidget {
   }
 }
 
-/// Turns the list on and off. Not there when the server has no X-Ray data for the video.
+/// Turns the list on and off, or on phones opens it in a side sheet.
+/// Not there when the server has no X-Ray data for the video.
 class XRayToggleButton extends ConsumerWidget {
   const XRayToggleButton({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (ref.watch(xrayProvider).asData?.value == null) return const SizedBox.shrink();
-    final enabled = ref.watch(xrayEnabledProvider);
+    final inSheet = xrayInSheet(context);
+    final enabled = inSheet || ref.watch(xrayEnabledProvider);
     // The same as the buttons next to it, on or off
     final color = Theme.of(context).colorScheme.onSurfaceVariant;
     return IconButton(
       tooltip: 'X-Ray',
       isSelected: enabled,
-      onPressed: () => ref.read(xrayEnabledProvider.notifier).toggle(),
+      onPressed: inSheet
+          ? () => showModalSideSheet(
+              context,
+              header: Text(context.localized.xrayInThisScene),
+              closeButton: true,
+              content: const _XRaySheetContent(),
+            )
+          : () => ref.read(xrayEnabledProvider.notifier).toggle(),
       icon: Opacity(
         opacity: enabled ? 1 : 0.6,
         child: SvgPicture.string(

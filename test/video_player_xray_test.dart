@@ -104,27 +104,30 @@ void main() {
           // The player is always dark
           theme: FladderTheme.theme(FladderTheme.defaultScheme(Brightness.dark), DynamicSchemeVariant.tonalSpot),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
-          home: RepaintBoundary(
+          // Around the side sheet too, as in the app
+          builder: (context, child) => RepaintBoundary(
             key: shot,
-            child: Scaffold(
-              backgroundColor: Colors.blueGrey,
-              body: player
-                  ? AdaptiveLayout(data: layout(size), child: const DesktopControls())
-                  : Column(
-                      children: [
-                        Container(
-                          key: top,
-                          height: size.shortestSide >= 600 ? 180 : 90,
-                          color: Colors.black54,
-                          alignment: Alignment.topRight,
-                          child: const XRayToggleButton(),
-                        ),
-                        Expanded(child: VideoPlayerXRay(controlsVisible: controls)),
-                        Container(height: size.shortestSide >= 600 ? 190 : 142, color: Colors.black54),
-                      ],
-                    ),
-            ),
+            child: AdaptiveLayout(data: layout(size), child: child!),
           ),
+          home: Scaffold(
+            backgroundColor: Colors.blueGrey,
+            body: player
+                ? const DesktopControls()
+                : Column(
+                    children: [
+                      Container(
+                        key: top,
+                        height: size.shortestSide >= 600 ? 180 : 90,
+                        color: Colors.black54,
+                        alignment: Alignment.topRight,
+                        child: const XRayToggleButton(),
+                      ),
+                      Expanded(child: VideoPlayerXRay(controlsVisible: controls)),
+                      Container(height: size.shortestSide >= 600 ? 190 : 142, color: Colors.black54),
+                    ],
+                  ),
+          ),
+        ),
         ),
       ),
     );
@@ -179,15 +182,13 @@ void main() {
   });
 
   testWidgets('a long list scrolls', (tester) async {
-    for (final (name, size) in [('tablet-long', const Size(1180, 820)), ('phone', const Size(800, 360))]) {
-      final container = await show(tester, size: size, data: xray);
-      play(container, playing: true, seconds: 11);
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-      await save(tester, name);
-      await tester.scrollUntilVisible(find.text('Person Number 12'), 100);
-      expect(find.text('Person Number 12'), findsOneWidget);
-    }
+    final container = await show(tester, data: xray);
+    play(container, playing: true, seconds: 11);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await save(tester, 'tablet-long');
+    await tester.scrollUntilVisible(find.text('Person Number 12'), 100);
+    expect(find.text('Person Number 12'), findsOneWidget);
   });
 
   testWidgets('fits in the player on every screen', (tester) async {
@@ -202,8 +203,6 @@ void main() {
       );
     for (final (name, size, insets) in [
       ('player-phone-sideways', const Size(918, 413), const FakeViewPadding(left: 52, top: 28, bottom: 24)),
-      // As narrow as the one above would be with the picture in picture button, which is not there in tests
-      ('player-phone-small', const Size(814, 384), const FakeViewPadding(left: 52, top: 28, bottom: 24)),
       ('player-phone', const Size(413, 918), const FakeViewPadding(top: 28, bottom: 24)),
       ('player-tablet-upright', const Size(820, 1180), const FakeViewPadding(top: 24, bottom: 20)),
       ('player-tablet', const Size(1180, 820), const FakeViewPadding(top: 24, bottom: 20)),
@@ -214,14 +213,33 @@ void main() {
       play(container, playing: false, seconds: 11);
       await tester.pump(const Duration(seconds: 1));
       expect(tester.takeException(), isNull, reason: name);
-      await save(tester, name);
-      final list = tester.getRect(find.byType(ListView));
       expect(find.byType(XRayToggleButton), findsOneWidget, reason: name);
-      expect(list.overlaps(tester.getRect(find.byType(XRayToggleButton))), isFalse, reason: name);
-      expect(list.overlaps(tester.getRect(find.byIcon(IconsaxPlusLinear.close_square))), isFalse, reason: name);
-      expect(list.overlaps(tester.getRect(find.byType(ItemLogo))), isFalse, reason: name);
-      // Two people at least
-      expect(tester.getRect(find.text('Role of number 2')).bottom, lessThan(list.bottom), reason: name);
+      if (size.shortestSide < 600) {
+        // Nothing over the video on a phone, until the button opens the side sheet
+        expect(find.byType(ListView), findsNothing, reason: name);
+        await tester.tap(find.byType(XRayToggleButton));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(tester.takeException(), isNull, reason: name);
+        expect(find.text('In this scene'), findsOneWidget, reason: name);
+        expect(find.text('Person Number 2'), findsOneWidget, reason: name);
+        await save(tester, '$name-sheet');
+        await tester.scrollUntilVisible(find.text('Person Number 12'), 100);
+        // Follows the video
+        play(container, playing: true, seconds: 30);
+        await tester.pump();
+        expect(find.text('No one is recognised in this scene'), findsOneWidget, reason: name);
+        await tester.tap(find.byType(CloseButton));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text('In this scene'), findsNothing, reason: name);
+      } else {
+        await save(tester, name);
+        final list = tester.getRect(find.byType(ListView));
+        expect(list.overlaps(tester.getRect(find.byType(XRayToggleButton))), isFalse, reason: name);
+        expect(list.overlaps(tester.getRect(find.byIcon(IconsaxPlusLinear.close_square))), isFalse, reason: name);
+        expect(list.overlaps(tester.getRect(find.byType(ItemLogo))), isFalse, reason: name);
+        // Two people at least
+        expect(tester.getRect(find.text('Role of number 2')).bottom, lessThan(list.bottom), reason: name);
+      }
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 6));
     }

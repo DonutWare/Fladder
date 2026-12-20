@@ -121,9 +121,6 @@ class _DesktopControlsState extends ConsumerState<DesktopControls> {
     }
     final mediaSegments = ref.watch(playBackModel.select((value) => value?.mediaSegments));
     final subtitleWidget = player.subtitleWidget(showOverlay && !widget.nextUpVisible, controlsKey: _bottomControlsKey);
-    final screenSize = MediaQuery.sizeOf(context);
-    // A phone on its side has almost no room between the controls
-    final xrayBesideTitle = screenSize.height < 500 && screenSize.width >= 700;
     final isDesktop = AdaptiveLayout.of(context).isDesktop || kIsWeb;
     final speedBoostEnabled = ref.watch(videoPlayerSettingsProvider.select((value) => value.enableSpeedBoost));
 
@@ -198,22 +195,9 @@ class _DesktopControlsState extends ConsumerState<DesktopControls> {
                               }),
                             Column(
                               children: [
-                                Expanded(
-                                  child: Stack(
-                                    fit: StackFit.expand,
-                                    children: [
-                                      Column(
-                                        children: [
-                                          fadingControls(topButtons(context)),
-                                          // Stays visible while paused, so it does not fade with the controls
-                                          if (!xrayBesideTitle)
-                                            Expanded(child: VideoPlayerXRay(controlsVisible: showOverlay)),
-                                        ],
-                                      ),
-                                      if (xrayBesideTitle) VideoPlayerXRay(controlsVisible: showOverlay, compact: true),
-                                    ],
-                                  ),
-                                ),
+                                fadingControls(topButtons(context)),
+                                // Stays visible while paused, so it does not fade with the controls
+                                Expanded(child: VideoPlayerXRay(controlsVisible: showOverlay)),
                                 fadingControls(bottomButtons(context)),
                               ],
                             ),

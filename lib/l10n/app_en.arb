@@ -2923,5 +2923,6 @@
   "lowResourceModeAuto": "Automatic",
   "impellerRendererTitle": "Impeller renderer",
   "impellerRendererDesc": "Use Flutter's Impeller renderer. Turn off to use Skia if gradients or effects render incorrectly on your GPU. Requires a restart.",
-  "xrayInThisScene": "In this scene"
+  "xrayInThisScene": "In this scene",
+  "xrayNobody": "No one is recognised in this scene"
 }
