@@ -2,15 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:iconsax_plus/iconsax_plus.dart';
 
 import 'package:fladder/models/items/images_models.dart';
 import 'package:fladder/models/items/xray_model.dart';
 import 'package:fladder/providers/image_provider.dart';
 import 'package:fladder/providers/video_player_provider.dart';
 import 'package:fladder/providers/xray_provider.dart';
+import 'package:fladder/theme.dart';
 import 'package:fladder/util/fladder_image.dart';
 import 'package:fladder/util/localization_helper.dart';
+import 'package:fladder/util/string_extensions.dart';
 
 /// Lists who is in the current scene, while the controls are visible or the video is paused.
 /// Goes between the controls at the top and at the bottom, starting at the top right.
@@ -29,6 +30,7 @@ class VideoPlayerXRay extends ConsumerWidget {
     final people = scene == null ? const <XRayPerson>[] : xray.peopleIn(scene);
     final visible = enabled && people.isNotEmpty && (controlsVisible || !playing);
     final large = MediaQuery.sizeOf(context).shortestSide >= 600;
+    final theme = Theme.of(context);
 
     return IgnorePointer(
       ignoring: !visible,
@@ -44,7 +46,7 @@ class VideoPlayerXRay extends ConsumerWidget {
               // In line with the progress bar, and clear of the subtitles where there is room
               padding: large ? const EdgeInsets.fromLTRB(0, 16, 28, 80) : const EdgeInsets.fromLTRB(0, 4, 16, 4),
               child: SizedBox(
-                width: large ? 340 : 260,
+                width: large ? 360 : 260,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -53,10 +55,9 @@ class VideoPlayerXRay extends ConsumerWidget {
                       padding: EdgeInsets.only(bottom: large ? 12 : 6),
                       child: Text(
                         context.localized.xrayInThisScene,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: large ? 18 : 15,
-                          fontWeight: FontWeight.w600,
+                        style: (large ? theme.textTheme.titleLarge : theme.textTheme.titleMedium)?.copyWith(
+                          color: theme.colorScheme.onSurface,
+                          fontWeight: FontWeight.bold,
                           shadows: const [Shadow(blurRadius: 4)],
                         ),
                       ),
@@ -93,18 +94,29 @@ class _PersonRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final id = person.id;
     final role = person.role ?? '';
-    const placeHolder = Icon(IconsaxPlusLinear.user, color: Colors.white);
-    return Container(
-      padding: EdgeInsets.all(large ? 10 : 6),
-      decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(12)),
-      child: Row(
-        spacing: large ? 16 : 10,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: SizedBox(
+    final theme = Theme.of(context);
+    final placeHolder = Container(
+      color: theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
+      alignment: Alignment.center,
+      child: Text(
+        person.name.getInitials(),
+        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+      ),
+    );
+    return Card(
+      elevation: 0,
+      color: theme.colorScheme.surface.withValues(alpha: 0.75),
+      child: Padding(
+        padding: EdgeInsets.all(large ? 10 : 6),
+        child: Row(
+          spacing: large ? 16 : 10,
+          children: [
+            Container(
               width: large ? 64 : 44,
               height: large ? 80 : 55,
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(borderRadius: FladderTheme.smallShape.borderRadius),
+              foregroundDecoration: FladderTheme.defaultPosterDecoration,
               child: id == null
                   ? placeHolder
                   : FladderImage(
@@ -115,28 +127,33 @@ class _PersonRow extends ConsumerWidget {
                       imageErrorBuilder: (context, error, stack) => placeHolder,
                     ),
             ),
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  person.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: Colors.white, fontSize: large ? 20 : 16, fontWeight: FontWeight.w600),
-                ),
-                if (role.isNotEmpty)
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    role,
+                    person.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: Colors.white70, fontSize: large ? 16 : 13),
+                    style: (large ? theme.textTheme.titleLarge : theme.textTheme.titleMedium)?.copyWith(
+                      color: theme.colorScheme.onSurface,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-              ],
+                  if (role.isNotEmpty)
+                    Text(
+                      role,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: (large ? theme.textTheme.titleMedium : theme.textTheme.titleSmall)?.copyWith(
+                        color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -150,6 +167,8 @@ class XRayToggleButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (ref.watch(xrayProvider).asData?.value == null) return const SizedBox.shrink();
     final enabled = ref.watch(xrayEnabledProvider);
+    // The same as the buttons next to it, on or off
+    final color = Theme.of(context).colorScheme.onSurfaceVariant;
     return IconButton(
       tooltip: 'X-Ray',
       isSelected: enabled,
@@ -160,7 +179,7 @@ class XRayToggleButton extends ConsumerWidget {
           enabled ? _logo : _logoOff,
           width: 24,
           height: 24,
-          colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+          colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
         ),
       ),
     );

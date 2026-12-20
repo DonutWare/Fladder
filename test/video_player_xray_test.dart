@@ -15,6 +15,7 @@ import 'package:fladder/providers/shared_provider.dart';
 import 'package:fladder/providers/video_player_provider.dart';
 import 'package:fladder/providers/xray_provider.dart';
 import 'package:fladder/screens/video_player/components/video_player_xray.dart';
+import 'package:fladder/theme.dart';
 
 void main() {
   final xray = XRayModel(
@@ -56,7 +57,8 @@ void main() {
         container: container,
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
-          theme: ThemeData(fontFamily: 'Rubik'),
+          // The player is always dark
+          theme: FladderTheme.theme(FladderTheme.defaultScheme(Brightness.dark), DynamicSchemeVariant.tonalSpot),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           home: RepaintBoundary(
             key: shot,
