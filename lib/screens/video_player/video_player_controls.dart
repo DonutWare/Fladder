@@ -193,24 +193,14 @@ class _DesktopControlsState extends ConsumerState<DesktopControls> {
                                 final buffering = ref.watch(mediaPlaybackProvider.select((value) => value.buffering));
                                 return playButton(playing, buffering);
                               }),
-                            IgnorePointer(
-                              ignoring: !showOverlay,
-                              child: AnimatedOpacity(
-                                duration: fadeDuration,
-                                opacity: showOverlay ? 1 : 0,
-                                child: GestureDetector(
-                                  onTap: initInputDevice == InputDevice.pointer ? null : () => toggleOverlay(),
-                                  child: Column(
-                                    children: [
-                                      topButtons(context),
-                                      const Spacer(),
-                                      bottomButtons(context),
-                                    ],
-                                  ),
-                                ),
-                              ),
+                            Column(
+                              children: [
+                                fadingControls(topButtons(context)),
+                                // Stays visible while paused, so it does not fade with the controls
+                                Expanded(child: VideoPlayerXRay(controlsVisible: showOverlay)),
+                                fadingControls(bottomButtons(context)),
+                              ],
                             ),
-                            VideoPlayerXRay(controlsVisible: showOverlay),
                             VideoPlayerSeekIndicator(controller: _seekController),
                             const VideoPlayerVolumeIndicator(),
                             const VideoPlayerSubtitleOffsetIndicator(),
@@ -308,6 +298,20 @@ class _DesktopControlsState extends ConsumerState<DesktopControls> {
           iconSize: 65,
           tooltip: "Resume video",
           icon: const Icon(IconsaxPlusBold.play),
+        ),
+      ),
+    );
+  }
+
+  Widget fadingControls(Widget child) {
+    return IgnorePointer(
+      ignoring: !showOverlay,
+      child: AnimatedOpacity(
+        duration: fadeDuration,
+        opacity: showOverlay ? 1 : 0,
+        child: GestureDetector(
+          onTap: initInputDevice == InputDevice.pointer ? null : () => toggleOverlay(),
+          child: child,
         ),
       ),
     );

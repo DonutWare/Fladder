@@ -13,6 +13,7 @@ import 'package:fladder/util/fladder_image.dart';
 import 'package:fladder/util/localization_helper.dart';
 
 /// Lists who is in the current scene, while the controls are visible or the video is paused.
+/// Goes between the controls at the top and at the bottom, starting right under the title.
 class VideoPlayerXRay extends ConsumerWidget {
   final bool controlsVisible;
 
@@ -35,20 +36,21 @@ class VideoPlayerXRay extends ConsumerWidget {
         duration: const Duration(milliseconds: 250),
         opacity: visible ? 1 : 0,
         child: SafeArea(
+          top: false,
+          bottom: false,
           child: Align(
-            alignment: Alignment.centerLeft,
-            // Leaves room for the buttons above and below
-            child: FractionallySizedBox(
-              heightFactor: large ? 0.6 : 0.5,
-              child: Container(
-                width: large ? 356 : 276,
-                padding: const EdgeInsets.only(left: 16),
+            alignment: Alignment.topLeft,
+            child: Padding(
+              // In line with the progress bar, and clear of the subtitles where there is room
+              padding: large ? const EdgeInsets.fromLTRB(28, 16, 0, 80) : const EdgeInsets.fromLTRB(16, 4, 0, 4),
+              child: SizedBox(
+                width: large ? 340 : 260,
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding: EdgeInsets.only(left: 8, bottom: large ? 14 : 8),
+                      padding: EdgeInsets.only(bottom: large ? 12 : 6),
                       child: Text(
                         context.localized.xrayInThisScene,
                         style: TextStyle(
