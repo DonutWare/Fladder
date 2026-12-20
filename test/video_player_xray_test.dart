@@ -10,12 +10,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:fladder/l10n/generated/app_localizations.dart';
+import 'package:fladder/models/item_base_model.dart';
+import 'package:fladder/models/items/item_shared_models.dart';
+import 'package:fladder/models/items/overview_model.dart';
 import 'package:fladder/models/items/xray_model.dart';
 import 'package:fladder/models/media_playback_model.dart';
+import 'package:fladder/models/playback/direct_playback_model.dart';
 import 'package:fladder/providers/pip_provider.dart';
 import 'package:fladder/providers/shared_provider.dart';
 import 'package:fladder/providers/video_player_provider.dart';
 import 'package:fladder/providers/xray_provider.dart';
+import 'package:fladder/screens/shared/media/components/item_logo.dart';
 import 'package:fladder/screens/video_player/components/video_player_xray.dart';
 import 'package:fladder/screens/video_player/video_player_controls.dart';
 import 'package:fladder/theme.dart';
@@ -38,6 +43,21 @@ void main() {
 
   final shot = GlobalKey();
   final top = GlobalKey();
+
+  const film = ItemBaseModel(
+    name: 'Some Film',
+    id: 'film',
+    overview: OverviewModel(),
+    parentId: null,
+    playlistId: null,
+    images: null,
+    childCount: null,
+    primaryRatio: null,
+    userData: UserData(),
+    canDownload: false,
+    canDelete: false,
+    jellyType: null,
+  );
 
   AdaptiveLayoutModel layout(Size size) => AdaptiveLayoutModel(
     viewSize: size.width < 600 ? ViewSize.phone : ViewSize.tablet,
@@ -72,6 +92,7 @@ void main() {
         // Without a video
         videoPlayerProvider.overrideWith(VideoPlayerNotifier.new),
         pipStateProvider.overrideWith((ref) => Stream.value(false)),
+        if (player) playBackModel.overrideWith((ref) => DirectPlaybackModel(item: film, media: null)),
       ],
     );
     addTearDown(container.dispose);
@@ -170,6 +191,15 @@ void main() {
   });
 
   testWidgets('fits in the player on every screen', (tester) async {
+    tester.binding.defaultBinaryMessenger
+      ..setMockMethodCallHandler(
+        const MethodChannel('dev.fluttercommunity.plus/connectivity'),
+        (call) async => ['wifi'],
+      )
+      ..setMockStreamHandler(
+        const EventChannel('dev.fluttercommunity.plus/connectivity_status'),
+        MockStreamHandler.inline(onListen: (arguments, events) {}),
+      );
     for (final (name, size, insets) in [
       ('player-phone-sideways', const Size(918, 413), const FakeViewPadding(left: 52, top: 28, bottom: 24)),
       // As narrow as the one above would be with the picture in picture button, which is not there in tests
@@ -189,6 +219,7 @@ void main() {
       expect(find.byType(XRayToggleButton), findsOneWidget, reason: name);
       expect(list.overlaps(tester.getRect(find.byType(XRayToggleButton))), isFalse, reason: name);
       expect(list.overlaps(tester.getRect(find.byIcon(IconsaxPlusLinear.close_square))), isFalse, reason: name);
+      expect(list.overlaps(tester.getRect(find.byType(ItemLogo))), isFalse, reason: name);
       // Two people at least
       expect(tester.getRect(find.text('Role of number 2')).bottom, lessThan(list.bottom), reason: name);
       await tester.pumpWidget(const SizedBox.shrink());

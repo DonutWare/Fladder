@@ -54,7 +54,7 @@ class VideoPlayerXRay extends ConsumerWidget {
                 _ => const EdgeInsets.fromLTRB(0, 4, 16, 4),
               },
               child: SizedBox(
-                width: large ? 360 : 260,
+                width: large ? 360 : (compact ? 232 : 260),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
