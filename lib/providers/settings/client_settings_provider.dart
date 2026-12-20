@@ -109,6 +109,11 @@ class ClientSettingsNotifier extends StateNotifier<ClientSettingsModel> {
 
   void setRequireWifi(bool value) => state = state.copyWith(requireWifi: value);
 
+  void setEpisodeViewType(EpisodeDetailsViewType? value) => state = state.copyWith(episodeViewType: value);
+
+  void setSeriesEpisodeViewType(EpisodeDetailsViewType? value) =>
+      state = state.copyWith(seriesEpisodeViewType: value);
+
   void setShortcuts(MapEntry<GlobalHotKeys, KeyCombination> newEntry) =>
       state = state.copyWith(shortcuts: state.shortcuts.setOrRemove(newEntry, state.defaultShortCuts));
 

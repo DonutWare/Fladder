@@ -76,6 +76,14 @@ _ClientSettingsModel _$ClientSettingsModelFromJson(
       LowResourceMode.auto,
   lastViewedUpdate: json['lastViewedUpdate'] as String?,
   libraryPageSize: (json['libraryPageSize'] as num?)?.toInt(),
+  episodeViewType: $enumDecodeNullable(
+    _$EpisodeDetailsViewTypeEnumMap,
+    json['episodeViewType'],
+  ),
+  seriesEpisodeViewType: $enumDecodeNullable(
+    _$EpisodeDetailsViewTypeEnumMap,
+    json['seriesEpisodeViewType'],
+  ),
   shortcuts:
       (json['shortcuts'] as Map<String, dynamic>?)?.map(
         (k, e) => MapEntry(
@@ -125,6 +133,9 @@ Map<String, dynamic> _$ClientSettingsModelToJson(
   'lowResourceMode': _$LowResourceModeEnumMap[instance.lowResourceMode]!,
   'lastViewedUpdate': instance.lastViewedUpdate,
   'libraryPageSize': instance.libraryPageSize,
+  'episodeViewType': _$EpisodeDetailsViewTypeEnumMap[instance.episodeViewType],
+  'seriesEpisodeViewType':
+      _$EpisodeDetailsViewTypeEnumMap[instance.seriesEpisodeViewType],
   'shortcuts': instance.shortcuts.map(
     (k, e) => MapEntry(_$GlobalHotKeysEnumMap[k]!, e),
   ),
@@ -176,6 +187,11 @@ const _$LowResourceModeEnumMap = {
   LowResourceMode.auto: 'auto',
   LowResourceMode.on: 'on',
   LowResourceMode.off: 'off',
+};
+
+const _$EpisodeDetailsViewTypeEnumMap = {
+  EpisodeDetailsViewType.list: 'list',
+  EpisodeDetailsViewType.grid: 'grid',
 };
 
 const _$GlobalHotKeysEnumMap = {
