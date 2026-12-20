@@ -217,6 +217,8 @@ void main() {
         // Nothing over the video on a phone, until the button opens the side sheet
         expect(find.byType(ListView), findsNothing, reason: name);
         await tester.tap(find.byType(XRayToggleButton));
+        // The sheet slides in and out
+        await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
         expect(tester.takeException(), isNull, reason: name);
         expect(find.text('In this scene'), findsOneWidget, reason: name);
@@ -228,6 +230,8 @@ void main() {
         await tester.pump();
         expect(find.text('No one is recognised in this scene'), findsOneWidget, reason: name);
         await tester.tap(find.byType(CloseButton));
+        // The sheet slides in and out
+        await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
         expect(find.text('In this scene'), findsNothing, reason: name);
       } else {
