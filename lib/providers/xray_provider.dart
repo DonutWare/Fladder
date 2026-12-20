@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:fladder/models/items/xray_model.dart';
 import 'package:fladder/providers/api_provider.dart';
+import 'package:fladder/providers/shared_provider.dart';
 import 'package:fladder/providers/video_player_provider.dart';
 
 /// X-Ray data of the video being played, or null if the server has none for it.
@@ -26,3 +27,18 @@ final xrayProvider = FutureProvider.autoDispose<XRayModel?>((ref) async {
     return null;
   }
 });
+
+/// Whether to list who is in the scene. Kept on this device.
+final xrayEnabledProvider = NotifierProvider<XRayEnabledNotifier, bool>(XRayEnabledNotifier.new);
+
+class XRayEnabledNotifier extends Notifier<bool> {
+  static const _key = 'xrayEnabled';
+
+  @override
+  bool build() => ref.watch(sharedPreferencesProvider).getBool(_key) ?? true;
+
+  void toggle() {
+    state = !state;
+    ref.read(sharedPreferencesProvider).setBool(_key, state);
+  }
+}

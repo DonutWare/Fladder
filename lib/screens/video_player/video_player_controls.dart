@@ -369,6 +369,7 @@ class _DesktopControlsState extends ConsumerState<DesktopControls> {
                           ],
                         ),
                       ),
+                    if (AdaptiveLayout.viewSizeOf(context) == ViewSize.phone) const XRayToggleButton(),
                     if (initInputDevice == InputDevice.touch)
                       Align(
                         alignment: Alignment.centerRight,
@@ -447,6 +448,7 @@ class _DesktopControlsState extends ConsumerState<DesktopControls> {
                             onPressed: () => showSubSelection(context),
                             icon: const Icon(IconsaxPlusLinear.subtitle),
                           ),
+                          const XRayToggleButton(),
                           IconButton(
                             onPressed: () => showAudioSelection(context),
                             icon: const Icon(IconsaxPlusLinear.audio_square),
@@ -467,6 +469,7 @@ class _DesktopControlsState extends ConsumerState<DesktopControls> {
                               ),
                             ),
                           ),
+                          const XRayToggleButton(),
                           Flexible(
                             child: ElevatedButton.icon(
                               onPressed: () => showAudioSelection(context),
