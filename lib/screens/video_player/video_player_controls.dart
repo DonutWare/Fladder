@@ -121,6 +121,9 @@ class _DesktopControlsState extends ConsumerState<DesktopControls> {
     }
     final mediaSegments = ref.watch(playBackModel.select((value) => value?.mediaSegments));
     final subtitleWidget = player.subtitleWidget(showOverlay && !widget.nextUpVisible, controlsKey: _bottomControlsKey);
+    final screenSize = MediaQuery.sizeOf(context);
+    // A phone on its side has almost no room between the controls
+    final xrayBesideTitle = screenSize.height < 500 && screenSize.width >= 700;
     final isDesktop = AdaptiveLayout.of(context).isDesktop || kIsWeb;
     final speedBoostEnabled = ref.watch(videoPlayerSettingsProvider.select((value) => value.enableSpeedBoost));
 
@@ -195,9 +198,22 @@ class _DesktopControlsState extends ConsumerState<DesktopControls> {
                               }),
                             Column(
                               children: [
-                                fadingControls(topButtons(context)),
-                                // Stays visible while paused, so it does not fade with the controls
-                                Expanded(child: VideoPlayerXRay(controlsVisible: showOverlay)),
+                                Expanded(
+                                  child: Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      Column(
+                                        children: [
+                                          fadingControls(topButtons(context)),
+                                          // Stays visible while paused, so it does not fade with the controls
+                                          if (!xrayBesideTitle)
+                                            Expanded(child: VideoPlayerXRay(controlsVisible: showOverlay)),
+                                        ],
+                                      ),
+                                      if (xrayBesideTitle) VideoPlayerXRay(controlsVisible: showOverlay, compact: true),
+                                    ],
+                                  ),
+                                ),
                                 fadingControls(bottomButtons(context)),
                               ],
                             ),
@@ -303,6 +319,10 @@ class _DesktopControlsState extends ConsumerState<DesktopControls> {
     );
   }
 
+  // The buttons at the bottom already fill narrower screens
+  bool get xrayButtonAtTop =>
+      AdaptiveLayout.viewSizeOf(context) == ViewSize.phone || MediaQuery.sizeOf(context).width < 1000;
+
   Widget fadingControls(Widget child) {
     return IgnorePointer(
       ignoring: !showOverlay,
@@ -373,7 +393,7 @@ class _DesktopControlsState extends ConsumerState<DesktopControls> {
                           ],
                         ),
                       ),
-                    if (AdaptiveLayout.viewSizeOf(context) == ViewSize.phone) const XRayToggleButton(),
+                    if (xrayButtonAtTop) const XRayToggleButton(),
                     if (initInputDevice == InputDevice.touch)
                       Align(
                         alignment: Alignment.centerRight,
@@ -452,7 +472,7 @@ class _DesktopControlsState extends ConsumerState<DesktopControls> {
                             onPressed: () => showSubSelection(context),
                             icon: const Icon(IconsaxPlusLinear.subtitle),
                           ),
-                          const XRayToggleButton(),
+                          if (!xrayButtonAtTop) const XRayToggleButton(),
                           IconButton(
                             onPressed: () => showAudioSelection(context),
                             icon: const Icon(IconsaxPlusLinear.audio_square),
@@ -473,7 +493,7 @@ class _DesktopControlsState extends ConsumerState<DesktopControls> {
                               ),
                             ),
                           ),
-                          const XRayToggleButton(),
+                          if (!xrayButtonAtTop) const XRayToggleButton(),
                           Flexible(
                             child: ElevatedButton.icon(
                               onPressed: () => showAudioSelection(context),

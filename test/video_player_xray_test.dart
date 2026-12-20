@@ -5,17 +5,23 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:fladder/l10n/generated/app_localizations.dart';
 import 'package:fladder/models/items/xray_model.dart';
 import 'package:fladder/models/media_playback_model.dart';
+import 'package:fladder/providers/pip_provider.dart';
 import 'package:fladder/providers/shared_provider.dart';
 import 'package:fladder/providers/video_player_provider.dart';
 import 'package:fladder/providers/xray_provider.dart';
 import 'package:fladder/screens/video_player/components/video_player_xray.dart';
+import 'package:fladder/screens/video_player/video_player_controls.dart';
 import 'package:fladder/theme.dart';
+import 'package:fladder/util/adaptive_layout/adaptive_layout.dart';
+import 'package:fladder/util/adaptive_layout/adaptive_layout_model.dart';
+import 'package:fladder/util/poster_defaults.dart';
 
 void main() {
   final xray = XRayModel(
@@ -33,12 +39,26 @@ void main() {
   final shot = GlobalKey();
   final top = GlobalKey();
 
+  AdaptiveLayoutModel layout(Size size) => AdaptiveLayoutModel(
+    viewSize: size.width < 600 ? ViewSize.phone : ViewSize.tablet,
+    layoutMode: LayoutMode.single,
+    inputDevice: InputDevice.touch,
+    platform: TargetPlatform.android,
+    isDesktop: false,
+    posterDefaults: const PosterDefaults(size: 350, ratio: 0.55),
+    controller: const {},
+    sideBarWidth: 0,
+    topBarHeight: 0,
+    statusBarHeight: 28,
+  );
+
   Future<ProviderContainer> show(
     WidgetTester tester, {
     Size size = const Size(1180, 820),
     bool controls = true,
     XRayModel? data,
     Map<String, Object> stored = const {},
+    bool player = false,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -49,6 +69,9 @@ void main() {
       overrides: [
         sharedPreferencesProvider.overrideWithValue(preferences),
         xrayProvider.overrideWith((ref) async => data),
+        // Without a video
+        videoPlayerProvider.overrideWith(VideoPlayerNotifier.new),
+        pipStateProvider.overrideWith((ref) => Stream.value(false)),
       ],
     );
     addTearDown(container.dispose);
@@ -64,26 +87,28 @@ void main() {
             key: shot,
             child: Scaffold(
               backgroundColor: Colors.blueGrey,
-              // As high as the controls of the player
-              body: Column(
-                children: [
-                  Container(
-                    key: top,
-                    height: size.shortestSide >= 600 ? 180 : 90,
-                    color: Colors.black54,
-                    alignment: Alignment.topRight,
-                    child: const XRayToggleButton(),
-                  ),
-                  Expanded(child: VideoPlayerXRay(controlsVisible: controls)),
-                  Container(height: size.shortestSide >= 600 ? 190 : 142, color: Colors.black54),
-                ],
-              ),
+              body: player
+                  ? AdaptiveLayout(data: layout(size), child: const DesktopControls())
+                  : Column(
+                      children: [
+                        Container(
+                          key: top,
+                          height: size.shortestSide >= 600 ? 180 : 90,
+                          color: Colors.black54,
+                          alignment: Alignment.topRight,
+                          child: const XRayToggleButton(),
+                        ),
+                        Expanded(child: VideoPlayerXRay(controlsVisible: controls)),
+                        Container(height: size.shortestSide >= 600 ? 190 : 142, color: Colors.black54),
+                      ],
+                    ),
             ),
           ),
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    // The player hides its controls after a while
+    await tester.pump(const Duration(seconds: 1));
     return container;
   }
 
@@ -91,6 +116,7 @@ void main() {
       container.read(mediaPlaybackProvider.notifier).state = MediaPlaybackModel(
         playing: playing,
         position: Duration(seconds: seconds),
+        duration: const Duration(minutes: 1),
       );
 
   double opacity(WidgetTester tester) => tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity;
@@ -143,12 +169,31 @@ void main() {
     }
   });
 
-  testWidgets('two people fit on a phone on its side', (tester) async {
-    final container = await show(tester, size: const Size(800, 360), data: xray);
-    play(container, playing: true, seconds: 1);
-    await tester.pumpAndSettle();
-    expect(find.text('In this scene'), findsNothing);
-    expect(tester.state<ScrollableState>(find.byType(Scrollable)).position.maxScrollExtent, 0);
+  testWidgets('fits in the player on every screen', (tester) async {
+    for (final (name, size, insets) in [
+      ('player-phone-sideways', const Size(918, 413), const FakeViewPadding(left: 52, top: 28, bottom: 24)),
+      // As narrow as the one above would be with the picture in picture button, which is not there in tests
+      ('player-phone-small', const Size(814, 384), const FakeViewPadding(left: 52, top: 28, bottom: 24)),
+      ('player-phone', const Size(413, 918), const FakeViewPadding(top: 28, bottom: 24)),
+      ('player-tablet-upright', const Size(820, 1180), const FakeViewPadding(top: 24, bottom: 20)),
+      ('player-tablet', const Size(1180, 820), const FakeViewPadding(top: 24, bottom: 20)),
+    ]) {
+      tester.view.padding = insets;
+      tester.view.viewPadding = insets;
+      final container = await show(tester, size: size, data: xray, player: true);
+      play(container, playing: false, seconds: 11);
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.takeException(), isNull, reason: name);
+      await save(tester, name);
+      final list = tester.getRect(find.byType(ListView));
+      expect(find.byType(XRayToggleButton), findsOneWidget, reason: name);
+      expect(list.overlaps(tester.getRect(find.byType(XRayToggleButton))), isFalse, reason: name);
+      expect(list.overlaps(tester.getRect(find.byIcon(IconsaxPlusLinear.close_square))), isFalse, reason: name);
+      // Two people at least
+      expect(tester.getRect(find.text('Role of number 2')).bottom, lessThan(list.bottom), reason: name);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 6));
+    }
   });
 
   testWidgets('the button turns the list off and that is remembered', (tester) async {

@@ -18,7 +18,10 @@ import 'package:fladder/util/string_extensions.dart';
 class VideoPlayerXRay extends ConsumerWidget {
   final bool controlsVisible;
 
-  const VideoPlayerXRay({required this.controlsVisible, super.key});
+  /// Beside the title instead, with smaller photos and no heading.
+  final bool compact;
+
+  const VideoPlayerXRay({required this.controlsVisible, this.compact = false, super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -40,51 +43,50 @@ class VideoPlayerXRay extends ConsumerWidget {
         child: SafeArea(
           top: false,
           bottom: false,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              // A phone on its side
-              final short = constraints.maxHeight < 200;
-              return Align(
-                alignment: Alignment.topRight,
-                child: Padding(
-                  // In line with the progress bar, and clear of the subtitles where there is room
-                  padding: large ? const EdgeInsets.fromLTRB(0, 16, 28, 80) : const EdgeInsets.fromLTRB(0, 4, 16, 4),
-                  child: SizedBox(
-                    width: large ? 360 : 260,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (!short)
-                          Padding(
-                            padding: EdgeInsets.only(bottom: large ? 12 : 6),
-                            child: Text(
-                              context.localized.xrayInThisScene,
-                              style: (large ? theme.textTheme.titleLarge : theme.textTheme.titleMedium)?.copyWith(
-                                color: theme.colorScheme.onSurface,
-                                fontWeight: FontWeight.bold,
-                                shadows: const [Shadow(blurRadius: 4)],
-                              ),
-                            ),
-                          ),
-                        Flexible(
-                          child: ListView.separated(
-                            // Back to the top for another scene
-                            key: ObjectKey(scene),
-                            shrinkWrap: true,
-                            padding: EdgeInsets.zero,
-                            itemCount: people.length,
-                            separatorBuilder: (context, index) => SizedBox(height: large ? 10 : 6),
-                            itemBuilder: (context, index) =>
-                                _PersonRow(person: people[index], large: large, short: short),
+          child: Align(
+            alignment: Alignment.topRight,
+            child: Padding(
+              // In line with the progress bar, and clear of the subtitles where there is room
+              padding: switch ((compact, large)) {
+                // Next to the two buttons at the top
+                (true, _) => EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 4, right: 132),
+                (_, true) => const EdgeInsets.fromLTRB(0, 16, 28, 80),
+                _ => const EdgeInsets.fromLTRB(0, 4, 16, 4),
+              },
+              child: SizedBox(
+                width: large ? 360 : 260,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (!compact)
+                      Padding(
+                        padding: EdgeInsets.only(bottom: large ? 12 : 6),
+                        child: Text(
+                          context.localized.xrayInThisScene,
+                          style: (large ? theme.textTheme.titleLarge : theme.textTheme.titleMedium)?.copyWith(
+                            color: theme.colorScheme.onSurface,
+                            fontWeight: FontWeight.bold,
+                            shadows: const [Shadow(blurRadius: 4)],
                           ),
                         ),
-                      ],
+                      ),
+                    Flexible(
+                      child: ListView.separated(
+                        // Back to the top for another scene
+                        key: ObjectKey(scene),
+                        shrinkWrap: true,
+                        padding: EdgeInsets.zero,
+                        itemCount: people.length,
+                        separatorBuilder: (context, index) => SizedBox(height: large ? 10 : 6),
+                        itemBuilder: (context, index) =>
+                            _PersonRow(person: people[index], large: large, compact: compact),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-              );
-            },
+              ),
+            ),
           ),
         ),
       ),
@@ -95,9 +97,9 @@ class VideoPlayerXRay extends ConsumerWidget {
 class _PersonRow extends ConsumerWidget {
   final XRayPerson person;
   final bool large;
-  final bool short;
+  final bool compact;
 
-  const _PersonRow({required this.person, required this.large, required this.short});
+  const _PersonRow({required this.person, required this.large, required this.compact});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -118,8 +120,8 @@ class _PersonRow extends ConsumerWidget {
           spacing: large ? 16 : 10,
           children: [
             Container(
-              width: large ? 64 : (short ? 36 : 44),
-              height: large ? 80 : (short ? 45 : 55),
+              width: large ? 64 : (compact ? 36 : 44),
+              height: large ? 80 : (compact ? 45 : 55),
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(borderRadius: FladderTheme.smallShape.borderRadius),
               foregroundDecoration: FladderTheme.defaultPosterDecoration,
