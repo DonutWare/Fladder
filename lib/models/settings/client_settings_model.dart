@@ -88,6 +88,7 @@ abstract class ClientSettingsModel with _$ClientSettingsModel {
     @Default(TranscodeMusicDownloadModel()) TranscodeMusicDownloadModel transcodeMusicDownloadModel,
     @Default(Vector2(x: 0, y: 0)) Vector2 position,
     @Default(Vector2(x: 1280, y: 720)) Vector2 size,
+    @Default(false) bool maximized,
     @Default(Duration(seconds: 30)) Duration? timeOut,
     Duration? nextUpDateCutoff,
     @Default(Duration(hours: 1)) Duration updateNotificationsInterval,

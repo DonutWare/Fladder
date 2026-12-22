@@ -81,16 +81,33 @@ class _DesktopAppWrapperState extends BaseAppWrapperState<DesktopAppWrapper> wit
 
   @override
   void onWindowResize() async {
-    final size = await windowManager.getSize();
-    ref.read(clientSettingsProvider.notifier).setWindowSize(size);
+    await _saveWindowSize();
     super.onWindowResize();
   }
 
   @override
   void onWindowResized() async {
+    await _saveWindowSize();
+    super.onWindowResized();
+  }
+
+  // Keep the normal window size while maximized, so un-maximizing after a restart restores it.
+  Future<void> _saveWindowSize() async {
+    if (await windowManager.isMaximized()) return;
     final size = await windowManager.getSize();
     ref.read(clientSettingsProvider.notifier).setWindowSize(size);
-    super.onWindowResized();
+  }
+
+  @override
+  void onWindowMaximize() {
+    ref.read(clientSettingsProvider.notifier).setWindowMaximized(true);
+    super.onWindowMaximize();
+  }
+
+  @override
+  void onWindowUnmaximize() {
+    ref.read(clientSettingsProvider.notifier).setWindowMaximized(false);
+    super.onWindowUnmaximize();
   }
 
   @override
