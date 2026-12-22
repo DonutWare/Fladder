@@ -24,6 +24,7 @@ _ClientSettingsModel _$ClientSettingsModelFromJson(
   size: json['size'] == null
       ? const Vector2(x: 1280, y: 720)
       : Vector2.fromJson(json['size'] as String),
+  maximized: json['maximized'] as bool? ?? false,
   timeOut: json['timeOut'] == null
       ? const Duration(seconds: 30)
       : Duration(microseconds: (json['timeOut'] as num).toInt()),
@@ -94,6 +95,7 @@ Map<String, dynamic> _$ClientSettingsModelToJson(
   'transcodeMusicDownloadModel': instance.transcodeMusicDownloadModel,
   'position': instance.position,
   'size': instance.size,
+  'maximized': instance.maximized,
   'timeOut': instance.timeOut?.inMicroseconds,
   'nextUpDateCutoff': instance.nextUpDateCutoff?.inMicroseconds,
   'updateNotificationsInterval':

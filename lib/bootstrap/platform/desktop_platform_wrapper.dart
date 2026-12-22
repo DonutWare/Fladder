@@ -68,6 +68,7 @@ class _DesktopAppWrapperState extends BaseAppWrapperState<DesktopAppWrapper> wit
 
   @override
   void dispose() {
+    _saveSizeTimer?.cancel();
     windowManager.removeListener(this);
     super.dispose();
   }
@@ -81,16 +82,41 @@ class _DesktopAppWrapperState extends BaseAppWrapperState<DesktopAppWrapper> wit
 
   @override
   void onWindowResize() async {
-    final size = await windowManager.getSize();
-    ref.read(clientSettingsProvider.notifier).setWindowSize(size);
+    await _saveWindowSize();
     super.onWindowResize();
   }
 
   @override
   void onWindowResized() async {
-    final size = await windowManager.getSize();
-    ref.read(clientSettingsProvider.notifier).setWindowSize(size);
+    await _saveWindowSize();
     super.onWindowResized();
+  }
+
+  Timer? _saveSizeTimer;
+
+  // Keep the normal window size while maximized, so un-maximizing after a restart restores it. Resize events
+  // also fire while a window maximizes (before it reports as maximized), so only save a size once it has
+  // been stable for a moment, and drop it if the window gets maximized meanwhile.
+  Future<void> _saveWindowSize() async {
+    if (await windowManager.isMaximized()) return;
+    final size = await windowManager.getSize();
+    _saveSizeTimer?.cancel();
+    _saveSizeTimer = Timer(const Duration(milliseconds: 500), () {
+      if (mounted) ref.read(clientSettingsProvider.notifier).setWindowSize(size);
+    });
+  }
+
+  @override
+  void onWindowMaximize() {
+    _saveSizeTimer?.cancel();
+    ref.read(clientSettingsProvider.notifier).setWindowMaximized(true);
+    super.onWindowMaximize();
+  }
+
+  @override
+  void onWindowUnmaximize() {
+    ref.read(clientSettingsProvider.notifier).setWindowMaximized(false);
+    super.onWindowUnmaximize();
   }
 
   @override

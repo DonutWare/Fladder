@@ -30,6 +30,7 @@ extension WindowHelperSetup on WindowManager {
       if (shouldResizeAndShow) {
         await windowManager.setSize(Size(clientSettings.size.x, clientSettings.size.y));
         await windowManager.center();
+        if (clientSettings.maximized) await windowManager.maximize();
         await windowManager.show();
         await windowManager.focus();
       }

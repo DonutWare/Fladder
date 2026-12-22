@@ -55,6 +55,8 @@ class ClientSettingsNotifier extends StateNotifier<ClientSettingsModel> {
 
   void setWindowSize(Size windowSize) => state = state.copyWith(size: Vector2.fromSize(windowSize));
 
+  void setWindowMaximized(bool maximized) => state = state.copyWith(maximized: maximized);
+
   void setThemeMode(ThemeMode? themeMode) {
     if (themeMode == null) return;
     state = state.copyWith(themeMode: themeMode);
