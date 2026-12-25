@@ -704,6 +704,19 @@ class SeerrService {
     return _requireSessionCookie(response, label: 'Jellyfin');
   }
 
+  /// Signs in without a password: Seerr issues a Quick Connect code, and [approve] authorizes it on the media server.
+  Future<String> authenticateQuickConnect(Future<bool> Function(String code) approve) async {
+    final started = (await _api.quickConnectInitiate()).body;
+    if (started is! Map || started['code'] is! String || started['secret'] is! String) {
+      throw const HttpException('Quick Connect is not available on this Seerr server');
+    }
+    if (!await approve(started['code'] as String)) {
+      throw const HttpException('The Quick Connect code was not approved');
+    }
+    final response = await _api.quickConnectAuthenticate({'secret': started['secret'] as String});
+    return _requireSessionCookie(response, label: 'Quick Connect');
+  }
+
   Future<void> logout() async => await _api.logout();
 
   Future<Response<dynamic>> _authenticateJellyfin(

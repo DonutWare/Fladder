@@ -366,30 +366,35 @@ class _LoginScreenCredentialsState extends ConsumerState<LoginScreenCredentials>
       return;
     }
 
-    final tempSeerrUrl = ref.read(authProvider.select((value) => value.tempSeerrUrl));
-    if (tempSeerrUrl != null && tempSeerrUrl.isNotEmpty) {
-      await _tryAuthenticateSeerr(tempSeerrUrl);
-    }
+    await _trySeerrLogin(
+      () => ref.read(seerrApiProvider).authenticateJellyfin(
+            username: usernameController.text.trim(),
+            password: passwordController.text,
+          ),
+    );
 
     if (context.mounted) {
       await loggedInGoToHome(context, ref);
     }
   }
 
-  Future<void> _tryAuthenticateSeerr(String seerrUrl) async {
-    try {
-      final username = usernameController.text.trim();
-      final password = passwordController.text;
+  /// Uses the Seerr address entered on this screen. Without one it tries the media server's own address, because
+  /// some servers answer both APIs there. That is only a guess, so a failure is silent and nothing is saved.
+  Future<void> _trySeerrLogin(Future<String> Function() authenticate) async {
+    final user = ref.read(userProvider);
+    if (user == null) return;
 
-      final effectiveSeerrUrl = FladderConfig.seerrBaseUrl ?? seerrUrl;
-      ref.read(userProvider.notifier).setSeerrServerUrl(effectiveSeerrUrl);
+    final enteredUrl = ref.read(authProvider.select((value) => value.tempSeerrUrl)) ?? '';
+    final isGuess = enteredUrl.isEmpty;
+    if (isGuess && user.seerrCredentials?.serverUrl.isNotEmpty == true) return;
+
+    try {
+      final seerrUrl = isGuess ? user.credentials.url : enteredUrl;
+      ref.read(userProvider.notifier).setSeerrServerUrl(FladderConfig.seerrBaseUrl ?? seerrUrl);
 
       final tempCookie = ref.read(authProvider.select((value) => value.tempSeerrSessionCookie));
-      final cookie = tempCookie ??
-          await ref.read(seerrApiProvider).authenticateJellyfin(
-                username: username,
-                password: password,
-              );
+      final cookie =
+          tempCookie ?? await (isGuess ? authenticate().timeout(const Duration(seconds: 5)) : authenticate());
 
       ref.read(userProvider.notifier).setSeerrSessionCookie(cookie);
       ref.read(userProvider.notifier).setSeerrApiKey('');
@@ -399,7 +404,9 @@ class _LoginScreenCredentialsState extends ConsumerState<LoginScreenCredentials>
         FladderSnack.show(context.localized.seerrLoggedIn, context: context);
       }
     } catch (e) {
-      if (context.mounted) {
+      if (isGuess) {
+        ref.read(userProvider.notifier).setSeerrServerUrl(null);
+      } else if (context.mounted) {
         FladderSnack.show(
           "${context.localized.seerrAuthenticateLocal}: ${e.toString()}",
           context: context,
@@ -416,11 +423,20 @@ class _LoginScreenCredentialsState extends ConsumerState<LoginScreenCredentials>
       ref.read(authProvider.notifier).authenticateUsingSecret(secret),
     );
     if (response.isSuccess && context.mounted) {
-      loggedInGoToHome(context, ref);
+      await _trySeerrLogin(
+        () => ref.read(seerrApiProvider).authenticateQuickConnect(
+              (code) async => (await ref.read(jellyApiProvider).quickConnect(code)).body == true,
+            ),
+      );
+      if (context.mounted) {
+        loggedInGoToHome(context, ref);
+      }
     }
-    setState(() {
-      loggingIn = false;
-    });
+    if (mounted) {
+      setState(() {
+        loggingIn = false;
+      });
+    }
   }
 
   bool emptyFields() => usernameController.text.isEmpty;
