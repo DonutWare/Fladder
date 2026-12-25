@@ -28,6 +28,12 @@ abstract class SeerrChopperService extends ChopperService {
     Map<String, String>? headers,
   });
 
+  @POST(path: '/auth/jellyfin/quickconnect/initiate', optionalBody: true)
+  Future<Response<dynamic>> quickConnectInitiate();
+
+  @POST(path: '/auth/jellyfin/quickconnect/authenticate')
+  Future<Response<dynamic>> quickConnectAuthenticate(@Body() Map<String, String> body);
+
   @POST(path: '/auth/logout')
   Future<Response<dynamic>> logout();
 

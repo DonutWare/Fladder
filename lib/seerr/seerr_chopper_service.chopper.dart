@@ -55,6 +55,23 @@ final class _$SeerrChopperService extends SeerrChopperService {
   }
 
   @override
+  Future<Response<dynamic>> quickConnectInitiate() {
+    final Uri $url = Uri.parse('/api/v1/auth/jellyfin/quickconnect/initiate');
+    final Request $request = Request('POST', $url, client.baseUrl);
+    return client.send<dynamic, dynamic>($request);
+  }
+
+  @override
+  Future<Response<dynamic>> quickConnectAuthenticate(Map<String, String> body) {
+    final Uri $url = Uri.parse(
+      '/api/v1/auth/jellyfin/quickconnect/authenticate',
+    );
+    final $body = body;
+    final Request $request = Request('POST', $url, client.baseUrl, body: $body);
+    return client.send<dynamic, dynamic>($request);
+  }
+
+  @override
   Future<Response<dynamic>> logout() {
     final Uri $url = Uri.parse('/api/v1/auth/logout');
     final Request $request = Request('POST', $url, client.baseUrl);
