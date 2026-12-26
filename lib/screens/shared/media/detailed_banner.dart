@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:fladder/jellyfin/jellyfin_open_api.enums.swagger.dart' as jelly;
 import 'package:fladder/models/item_base_model.dart';
+import 'package:fladder/models/settings/home_settings_model.dart';
+import 'package:fladder/providers/settings/home_settings_provider.dart';
 import 'package:fladder/screens/details_screens/components/overview_header.dart';
 import 'package:fladder/screens/shared/media/poster_row.dart';
 import 'package:fladder/util/adaptive_layout/adaptive_layout.dart';
@@ -30,6 +32,7 @@ class _DetailedBannerState extends ConsumerState<DetailedBanner> {
 
   @override
   Widget build(BuildContext context) {
+    final carouselSettings = ref.watch(homeSettingsProvider.select((value) => value.carouselSettings));
     final phoneOffsetHeight =
         AdaptiveLayout.viewSizeOf(context) <= ViewSize.phone ? MediaQuery.paddingOf(context).top + 80 : 0.0;
     return Stack(
@@ -114,7 +117,10 @@ class _DetailedBannerState extends ConsumerState<DetailedBanner> {
                     jelly.ImageType.backdrop,
                     jelly.ImageType.primary,
                   ],
-                  label: context.localized.nextUp,
+                  label: switch (carouselSettings) {
+                    HomeCarouselSettings.nextUp => context.localized.nextUp,
+                    HomeCarouselSettings.cont || HomeCarouselSettings.combined => context.localized.dashboardContinue,
+                  },
                   posters: widget.posters,
                   revealAlignment: 10.0,
                   onFocused: (poster) {
